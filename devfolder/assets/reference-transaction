@@ -1,0 +1,24 @@
+#!/bin/sh
+# Clone-local follow-up. A report is the default when this hook is installed.
+[ "$1" = committed ] && [ "${DEVFOLDER_CLEANUP:-1}" != 0 ] || exit 0
+base=$(git config --local --get devfolder.cleanupBase) || exit 0
+case "$(git config --local --get devfolder.cleanupMode)" in
+    apply) set -- --apply ;;
+    ''|report) set -- ;;
+    *) exit 0 ;;
+esac
+while read -r old new ref; do
+    [ "$ref" = "refs/heads/$base" ] && [ "$old" != "$new" ] || continue
+    case "$new" in *[!0]*) ;; *) continue ;; esac
+    common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 0
+    top=$(git rev-parse --show-toplevel) || exit 0
+    helper="$common/devfolder/cleanup_worktrees.py"
+    [ -r "$helper" ] || exit 0
+    # Workers run Git in ordinary worktrees, independent of the triggering index.
+    for name in $(git rev-parse --local-env-vars); do unset "$name"; done
+    cd "$top" || exit 0
+    [ "$(git rev-parse --path-format=absolute --git-common-dir)" = "$common" ] || exit 0
+    nohup python3 "$helper" "$@" </dev/null >>"$common/devfolder/cleanup.log" 2>&1 &
+    break
+done
+exit 0

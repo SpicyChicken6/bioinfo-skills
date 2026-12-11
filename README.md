@@ -5,7 +5,7 @@ Portable skills for bioinformatics and research, usable by Codex and Claude Code
 | Skill | Purpose |
 | --- | --- |
 | [biofolder](biofolder/SKILL.md) | Organize modality modules and agent/manual task workspaces; initialize Pixi and Git; upload manual results to a configured cloud drive. |
-| [devfolder](devfolder/SKILL.md) | Start software projects with Pixi, a lightweight monorepo, UI design guidance, and a visual development plan. |
+| [devfolder](devfolder/SKILL.md) | Start software projects with Pixi, a lightweight monorepo, UI design guidance, and a visual development plan. Set up branch-only agent files and worktree cleanup when needed. |
 | [research-flow](research-flow/SKILL.md) | Read workflow YAML as context for requested work, without automatically executing or changing the plan. |
 | [cellxgene-browser](cellxgene-browser/SKILL.md) | Set up and launch CELLxGENE Annotate for single-cell H5AD data, locally or over SSH. |
 | [consensus-mcp](consensus-mcp/SKILL.md) | Search academic literature and retrieve full-text excerpts through Consensus MCP or its API. |
@@ -80,6 +80,10 @@ Devfolder includes [project instructions](devfolder/assets/AGENTS.md), a
 [workflow template](devfolder/assets/workflow.yaml). For web projects, the
 [design template](devfolder/assets/DESIGN.md) records the theme and links to
 a visual preview. Design resources and moon task tooling are optional.
+
+For existing Git projects, Devfolder can also
+[export a review branch without selected development files](devfolder/references/review-branches.md)
+or [set up cleanup for finished agent worktrees](devfolder/references/worktree-cleanup.md).
 
 ## Analysis examples
 
