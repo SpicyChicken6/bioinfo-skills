@@ -1,0 +1,7 @@
+# Integrated findings {#sec-synthesis}
+
+<!-- Compare evidence across tasks. Explain disagreements or incompatible cohorts. -->
+
+# Limitations {#sec-limitations}
+
+<!-- Carry forward open caveats that affect interpretation. -->

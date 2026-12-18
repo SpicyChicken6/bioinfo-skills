@@ -58,5 +58,8 @@ See [result sync](sync-results.md) for cloud destination options, selection rule
 and setup in existing projects. Initialization registers all three commands and
 installs rclone; it does not configure cloud credentials or upload files.
 
+Only for a requested wiki, install the [separate wiki commands](project-wiki.md).
+The normal module and task commands do not install Quarto or update reports.
+
 Verify both root and module-local invocations in a temporary project before
 reporting command setup complete; also check repeat calls preserve existing work.

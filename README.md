@@ -4,7 +4,7 @@ Portable skills for bioinformatics and research, usable by Codex and Claude Code
 
 | Skill | Purpose |
 | --- | --- |
-| [biofolder](biofolder/SKILL.md) | Organize modality modules and agent/manual task workspaces; initialize Pixi and Git; upload manual results to a configured cloud drive. |
+| [biofolder](biofolder/SKILL.md) | Organize modality modules and agent/manual task workspaces; initialize Pixi and Git, curate Quarto project wikis, and upload manual results. |
 | [devfolder](devfolder/SKILL.md) | Start software projects with Pixi, a lightweight monorepo, UI design guidance, and a visual development plan. Set up branch-only agent files and worktree cleanup when needed. |
 | [research-flow](research-flow/SKILL.md) | Read workflow YAML as context for requested work, without automatically executing or changing the plan. |
 | [cellxgene-browser](cellxgene-browser/SKILL.md) | Set up and launch CELLxGENE Annotate for single-cell H5AD data, locally or over SSH. |
@@ -39,6 +39,12 @@ pixi run add-task enrichment
 ```
 
 Modules are unnumbered; tasks receive the next number within their module.
+
+For an optional [Quarto project wiki](biofolder/references/project-wiki.md), ask
+Biofolder to “create the project wiki” or “update the wiki.” A single offline
+HTML report combines findings, figures, interactive tables and a numbered left
+contents panel with task statuses. Run `pixi run wiki-check` after setup to see
+what changed. Rendering and publishing are separate.
 
 Upload manual results with the [result sync command](biofolder/references/sync-results.md):
 

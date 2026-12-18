@@ -1,0 +1,4 @@
+# Changelog {#sec-changelog}
+
+<!-- Add a dated entry for each requested update. Name changed conclusions, cited
+     runs and reasons for superseding results. Keep earlier entries intact. -->

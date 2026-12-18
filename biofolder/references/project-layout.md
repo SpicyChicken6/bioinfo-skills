@@ -14,6 +14,7 @@ project/
 ├── .git/                              # Git metadata; may be a file in a worktree
 ├── .gitignore
 ├── scripts/
+│   ├── biofolder-wiki/                # Optional local wiki tools and starter files
 │   └── biofolder.py                   # Pixi add-module, add-task, sync-results
 ├── config/                            # Shared configuration; no credentials
 ├── data/                              # Inputs and datasets shared across modules
@@ -23,6 +24,12 @@ project/
 │   ├── interim/                       # Shared intermediate datasets
 │   └── processed/                     # Shared analysis-ready datasets
 ├── docs/
+│   ├── report/                        # Optional Quarto wiki, created on request
+│   │   ├── README.md                  # Local update and render instructions
+│   │   ├── _quarto.yml
+│   │   ├── index.qmd                  # Section order
+│   │   ├── sections/                  # Findings by research question
+│   │   └── report.html                # Generated offline HTML, Git-ignored
 │   ├── workflow.yaml                  # Canonical task list and dependencies (Research Flow)
 │   ├── workflow-preview.html          # Generated offline viewer; refresh after YAML edits
 │   ├── environment.md                 # Optional notes for nonstandard setup

@@ -24,13 +24,26 @@ before work. Follow the user's scope and existing project conventions.
   Identify the data version used by each analysis and figure. Mark unknowns and
   unexecuted steps explicitly; update this record when methods or inputs change.
   After each agent run on a task, including partial or failed runs, append a dated
-  summary of outcomes, output links, checks, caveats, and follow-ups before the final
+  summary with run ID, command, code revision, environment and input versions,
+  outcomes, output links, checks, caveats, and follow-ups before the final
   response. Preserve earlier entries and unresolved caveats, record evidence for
   resolutions, and link the record in the response.
 - Include decision points only when user input is needed or the choice
   materially changes the analysis. Use sensible defaults for routine choices.
 - Keep implementation details, alternative approaches, and troubleshooting
   out of the overview unless needed to understand the work. Expand when asked.
+
+## Project wiki (when enabled)
+
+- Update the Quarto report in `docs/report/` only on request. Read its README
+  first. Check for changes and inspect any deployment hooks before rendering.
+- Use the project's local-only render command. Keep the workflow and methods
+  records authoritative. Show accepted evidence beside findings, linking each
+  to its task, run and data version. Update the overview, map sections to task
+  IDs for the left contents panel, and record dated changes and open caveats.
+- Never rerun analyses, edit generated HTML, or publish during a wiki update.
+  Verify figures, tables and references, then link the validated HTML. Report
+  failures and identify any previous render as stale.
 
 ## Structure and ownership
 

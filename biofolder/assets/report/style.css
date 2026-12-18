@@ -1,0 +1,118 @@
+/* Hallmark · Quarto document by request. The report inherits its type scale and layout from Quarto. */
+/* Limit custom treatments to task labels, table controls and navigation. */
+:root {
+  --ink: #373a3c;
+  --muted: #59636d;
+  --link: #245acb;
+  --rule: #d8dadd;
+  --header: #f3f4f6;
+  --paper: var(--bs-body-bg);
+  --gray: #eceef1;
+  --amber-ink: #71460b;
+  --amber: #fff0d1;
+  --red-ink: #852e36;
+  --red: #fce7e9;
+  --blue-ink: #27496c;
+  --blue: #e3edfc;
+  --violet-ink: #413966;
+  --violet: #ece8fa;
+  --document-font: "Source Sans Pro", -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+body { font-family: var(--document-font); color: var(--ink); }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+main, section, figure, .quarto-float, .quarto-layout-cell { min-width: 0; }
+main p, main li { overflow-wrap: anywhere; }
+main a { color: var(--link); text-underline-offset: .15em; }
+main a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--link) !important; outline-offset: 2px; }
+[id] { scroll-margin-top: 1.2rem; }
+.skip-report { position: absolute; top: -100%; }
+.skip-report:focus { top: .5rem; left: 1rem; background: var(--paper); padding: .5rem; z-index: 10; }
+#TOC .nav-link.active { color: var(--link) !important; border-color: var(--link); }
+#TOC .nav-link:hover { text-decoration: underline; }
+.section-status {
+  font-variant-numeric: tabular-nums; display: inline-block; padding: .08rem .3rem; border-radius: .25rem;
+  font-size: .7rem; line-height: 1.4; vertical-align: .04em; white-space: nowrap;
+  color: var(--ink); background: var(--gray);
+}
+.section-status.in_progress { color: var(--amber-ink); background: var(--amber); }
+.section-status.blocked { color: var(--red-ink); background: var(--red); }
+.section-status.preliminary { color: var(--blue-ink); background: var(--blue); }
+.section-status.summarized, .section-status.validated { color: var(--violet-ink); background: var(--violet); }
+#mobile-contents ul { display: block; list-style: none; padding: 0; }
+#mobile-contents ul ul { padding-left: 1rem; }
+#mobile-contents a { display: block; padding-block: .45rem; }
+main summary { cursor: pointer; padding-block: .45rem; }
+figure img { max-width: 100%; height: auto; }
+#evidence-index a { display: flex; align-items: center; gap: 1rem; padding: .55rem 0; }
+#evidence-index img { width: 6.5rem; max-height: 4rem; object-fit: contain; }
+#evidence-index span { overflow-wrap: anywhere; }
+.stage-map { display: flex; flex-wrap: wrap; gap: .7rem 2rem; padding-block: .35rem .8rem; }
+.stage-map > div { position: relative; min-width: 0; }
+.stage-map > div + div::before {
+  content: ""; position: absolute; left: -1.35rem; top: .5rem;
+  width: .5rem; height: .5rem; border: solid var(--muted);
+  border-width: 1px 1px 0 0; transform: rotate(45deg);
+}
+.stage-map strong { color: var(--muted); font-size: .9rem; }
+.stage-map a { display: block; font-size: .9rem; overflow-wrap: anywhere; }
+
+.wiki-table, .wiki-table-scroll { text-align: left; font-variant-numeric: tabular-nums; }
+.wiki-table-scroll { width: 100%; overflow-x: auto; }
+.wiki-table-scroll table { width: 100%; border-collapse: collapse; margin: 0; }
+.wiki-table-scroll :is(td, th) {
+  padding: .5rem; border-bottom: 1px solid var(--rule); vertical-align: top;
+}
+.wiki-table-scroll thead th { background: var(--header); font-weight: 600; vertical-align: middle; }
+.wiki-table-scroll tbody tr:hover, #workflow tr:target { background: var(--header); }
+#workflow td:nth-child(2) { white-space: nowrap; }
+#workflow tbody th { font-weight: 400; }
+#workflow :is(a, small) { overflow-wrap: anywhere; }
+#workflow :is(small, .small) { display: block; color: var(--muted); }
+.wiki-table :is(.numeric, th.numeric button) { text-align: right; }
+.wiki-table td.numeric { white-space: nowrap; }
+.wiki-table-tools, .wiki-table-pages {
+  display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: .6rem 0;
+}
+.wiki-table-tools input {
+  margin-right: auto; width: min(100%, 15rem); font-size: 1rem;
+  border: 1px solid var(--muted); border-radius: .2rem; padding: .32rem .5rem;
+}
+.wiki-table input::placeholder, .wiki-table-note, .wiki-table-pages { color: var(--muted); }
+.wiki-table-pages span { margin-right: auto; }
+.wiki-table button {
+  border: 0; background: transparent; padding: .3rem .15rem; color: var(--link); min-height: 2rem;
+}
+.wiki-table button:disabled { color: var(--muted); background-color: var(--header); cursor: not-allowed; }
+.wiki-table button:enabled:hover { text-decoration: underline; }
+.wiki-table button:active:enabled { background-color: var(--blue); }
+.wiki-table thead th { padding-block: .1rem; }
+.wiki-table th button {
+  color: inherit; font-weight: inherit; padding-inline: 0; text-align: left; width: 100%;
+}
+.wiki-table th[aria-sort] button::after {
+  display: inline-block; content: ""; margin-left: .45rem; width: .47rem; height: .47rem;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.16rem) rotate(45deg);
+}
+.wiki-table th[aria-sort="ascending"] button::after { transform: rotate(225deg); }
+@media (max-width: 620px) {
+  .quarto-layout-row { flex-wrap: wrap; }
+  .quarto-layout-cell { flex-basis: 100% !important; }
+  .wiki-table button { min-height: 44px; }
+  .wiki-table-scroll :is(td, th) { padding-inline: .3rem; }
+  .wiki-table-scroll, .wiki-table-tools, .wiki-table-pages { font-variant-numeric: tabular-nums; font-size: .86rem; }
+  .wiki-table-tools input { flex: 1 1 8rem; min-width: 0; }
+  .stage-map { display: block; }
+  .stage-map > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .7rem; }
+  .stage-map > div + div::before { display: none; }
+  .stage-map a { padding-block: .3rem; }
+  #evidence-index img { width: 4.7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .wiki-table-tools, .wiki-table-pages, #mobile-contents { display: none; }
+  .wiki-table tr[hidden] { display: table-row !important; }
+  .wiki-table-scroll { overflow: visible; }
+}

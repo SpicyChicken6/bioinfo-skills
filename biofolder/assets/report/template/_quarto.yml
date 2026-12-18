@@ -1,0 +1,26 @@
+project:
+  type: default
+  render: [index.qmd]
+
+format:
+  html:
+    theme: default
+    linkcolor: "#2761e3"
+    toc: true
+    toc-location: left
+    number-sections: true
+    toc-title: Contents
+    toc-depth: 3
+    embed-resources: true
+    html-math-method: mathml
+    lightbox: true
+    css: style.css
+    include-after-body: scripts.html
+    output-file: report.html
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    grid:
+      body-width: 930px
+      sidebar-width: 330px
+execute:
+  enabled: false

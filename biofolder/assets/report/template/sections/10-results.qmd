@@ -1,0 +1,4 @@
+# Results {#sec-results}
+
+<!-- Organize by research question. For each finding use the example in README.md.
+     Cite the exact evidence, data version and run. Label preliminary findings. -->

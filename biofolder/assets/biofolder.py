@@ -56,6 +56,9 @@ with their parameters and place in the processing sequence.
 
 ## Analysis
 
+- Official workflow reference (URL or local documentation path) and package
+  version, material deviations and rationale, and which outputs are standard
+  results versus additional analyses.
 - Methods, comparisons, model settings/covariates, and statistical thresholds
   or multiple-testing correction where applicable.
 - Exact input artifact or object/layer and data scale used by each analysis.
@@ -75,7 +78,11 @@ concise dated entry before the final response. Preserve earlier entries and
 carry forward relevant unresolved caveats; link evidence when marking them
 resolved or superseded. Link this record from the final response.
 
-### <date/time or run ID>
+### <YYYY-MM-DD> — <exact run ID>
+
+- **Provenance:** command or notebook, code revision, environment and input
+  versions, and figure-specific data versions. Link stable details above.
+  Mark unavailable values explicitly.
 
 - **Status and outcome:** completed, partial, or failed; what ran, what changed,
   and the main observed findings.

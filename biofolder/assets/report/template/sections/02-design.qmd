@@ -1,0 +1,4 @@
+# Study design and data {#sec-design}
+
+<!-- State the cohort, denominators, comparisons, inputs, versions and exclusions.
+     Use approved aggregate tables. Keep private identifiers out. -->

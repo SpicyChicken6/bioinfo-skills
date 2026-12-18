@@ -60,7 +60,11 @@ concise dated entry before the final response. Preserve earlier entries and
 carry forward relevant unresolved caveats; link evidence when marking them
 resolved or superseded. Link this record from the final response.
 
-### <date/time or run ID>
+### <YYYY-MM-DD> — <exact run ID>
+
+- **Provenance:** command or notebook, code revision, environment and input
+  versions, and figure-specific data versions. Link stable details above.
+  Mark unavailable values explicitly.
 
 - **Status and outcome:** completed, partial, or failed; what ran, what changed,
   and the main observed findings.

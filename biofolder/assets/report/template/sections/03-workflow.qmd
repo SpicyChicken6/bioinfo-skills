@@ -1,0 +1,3 @@
+# Workflow {#sec-workflow}
+
+{{< workflow >}}

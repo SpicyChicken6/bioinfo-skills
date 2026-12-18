@@ -1,6 +1,6 @@
 ---
 name: biofolder
-description: Initialize and maintain bioinformatics projects with root READMEs for project background and research questions, concise module/task READMEs, modality modules, agent/manual workspaces, Git, Pixi, and manual-result cloud uploads. Use when starting a project, documenting its purpose or tasks, placing analysis files, reorganizing work, or setting up result sync.
+description: Initialize and maintain bioinformatics projects with root READMEs for project background and research questions, concise module/task READMEs, modality modules, agent/manual workspaces, Git, Pixi, optional Quarto project wikis, and manual-result cloud uploads. Use when starting a project, documenting its purpose or tasks, placing analysis files, reorganizing work, creating or updating a project wiki or results report, checking report freshness, or setting up result sync.
 ---
 
 # Biofolder
@@ -60,6 +60,17 @@ migrate existing project files; apply those changes only within the requested sc
    Review tracking exclusions and commit the scaffold and environment definitions,
    preserving unrelated work. Report checks, unresolved choices, and incomplete
    setup. Initialization does not include scientific analyses or publication.
+
+## Project wiki (optional)
+
+Offer a wiki during project setup. Create or update it only on request. For
+“update the report”, “update the wiki” or a freshness check, follow the
+[wiki guide](references/project-wiki.md). Read the project's report instructions
+first, especially any automatic publish hooks. Check for changes, then organize
+requested findings by research question with figures, tables, exact runs and
+caveats. Map sections to task IDs for status in the left contents panel.
+A check is read-only. A wiki update authorizes a local render only. Never rerun
+analyses, change the plan or publish as a side effect.
 
 ## Analysis methods
 

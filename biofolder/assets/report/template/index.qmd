@@ -1,0 +1,19 @@
+{{< include sections/01-overview.qmd >}}
+
+{{< include sections/02-design.qmd >}}
+
+{{< include sections/03-workflow.qmd >}}
+
+{{< include sections/10-results.qmd >}}
+
+{{< include sections/70-synthesis.qmd >}}
+
+{{< include sections/80-next.qmd >}}
+
+# Figures and tables {#sec-evidence}
+
+::: {#evidence-index}
+No numbered figures or tables yet.
+:::
+
+{{< include sections/90-changelog.qmd >}}
