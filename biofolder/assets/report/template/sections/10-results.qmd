@@ -1,4 +1,5 @@
 # Results {#sec-results}
 
-<!-- Organize by research question. For each finding use the example in README.md.
-     Cite the exact evidence, data version and run. Label preliminary findings. -->
+<!-- Use ## for a research question and ### for a summary or interpretation.
+     Follow the README example for task IDs and optional data-updated,
+     data-source and data-note attributes. Cite the evidence and run. -->

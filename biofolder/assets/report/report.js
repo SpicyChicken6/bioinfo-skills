@@ -61,18 +61,26 @@
     workflow.before(details);
   }
 
-  // Keep workflow state and editorial assessments separate. Only mapped sections get badges.
-  function labelContents(toc) {
-    for (const link of toc.querySelectorAll('a[href^="#"]')) {
-      const section = document.getElementById(link.hash.slice(1));
-      if (!section) continue;
-      const {tasks, evidence} = section.dataset;
+  // Reuse the same statuses in the contents and the document. Dates are editorial.
+  function labelSections(toc) {
+    const links = new Map(Array.from(toc.querySelectorAll('a[href^="#"]'),
+      link => [link.hash.slice(1), link]));
+    for (const section of document.querySelectorAll("main section[id]")) {
+      const heading = section.querySelector(":scope > :is(h1,h2,h3,h4,h5,h6)");
+      const {tasks, evidence, updated, source, note} = section.dataset;
+      if (!heading || !(tasks || evidence || updated || source || note)) continue;
+      const link = links.get(section.id);
+      const meta = document.createElement("p");
+      meta.className = "section-meta";
+      const labels = document.createElement("span");
       function badge(type, label, title) {
         const span = document.createElement("span");
         span.className = "section-status " + type;
         span.textContent = label;
         span.title = title;
-        link.append(" ", span);
+        link?.append(" ", span.cloneNode(true));
+        if (labels.childElementCount) labels.append(" ");
+        labels.append(span);
       }
       if (tasks === "none") badge("todo", "no task yet", "No corresponding workflow task");
       else if (tasks) {
@@ -93,6 +101,22 @@
         }
       }
       if (evidence) badge(evidence, evidence, "Evidence assessment");
+      if (labels.childElementCount) meta.append(labels);
+      if (updated) {
+        const time = document.createElement("time");
+        time.dateTime = updated;
+        time.textContent = "Updated " + updated;
+        if (meta.childElementCount) meta.append(" ");
+        meta.append(time);
+      }
+      for (const text of [source, note]) {
+        if (!text) continue;
+        const item = document.createElement("span");
+        item.textContent = text;
+        if (meta.childElementCount) meta.append(" ");
+        meta.append(item);
+      }
+      heading.after(meta);
     }
   }
 
@@ -118,7 +142,7 @@
     drawStages();
     const toc = document.getElementById("TOC");
     if (toc) {
-      labelContents(toc);
+      labelSections(toc);
       const compact = document.createElement("details");
       compact.id = "mobile-contents";
       const summary = document.createElement("summary");

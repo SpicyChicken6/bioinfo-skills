@@ -2,6 +2,7 @@
 /* Limit custom treatments to task labels, table controls and navigation. */
 :root {
   --ink: #373a3c;
+  --number: #73797d;
   --muted: #59636d;
   --link: #245acb;
   --rule: #d8dadd;
@@ -18,7 +19,56 @@
   --violet: #ece8fa;
   --document-font: "Source Sans Pro", -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-body { font-family: var(--document-font); color: var(--ink); }
+@font-face {
+  font-family: "Source Sans Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/source-sans-pro-regular.woff") format("woff");
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/source-sans-pro-semibold.woff") format("woff");
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/source-sans-pro-italic.woff") format("woff");
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/source-sans-pro-semibolditalic.woff") format("woff");
+}
+body { font-family: var(--document-font); color: var(--ink); line-height: 1.5; }
+main :is(strong, b) { font-weight: 600; }
+main h1 { font-size: 2rem; line-height: 1.2; }
+main h2 {
+  font-size: 1.65rem; line-height: 1.2;
+  margin: 2.45rem 0 .85rem;
+  padding-bottom: .48rem; border-bottom: 1px solid var(--rule);
+}
+main h3 { font-size: 1.35rem; line-height: 1.25; margin: 1.8rem 0 .7rem; }
+main h1:not(.title) { margin: 2.8rem 0 1rem; }
+.header-section-number { color: var(--number); }
+main .section-meta {
+  margin: 0 0 1rem; max-width: none; color: var(--muted); font-size: .875rem;
+  line-height: 1.55; font-variant-numeric: tabular-nums;
+}
+.section-meta > * { display: inline-block; max-width: 100%; vertical-align: baseline; }
+.section-meta time { white-space: nowrap; }
+.section-meta > * + *::before { content: "·"; margin-inline: .08rem .26rem; }
+.section-meta .section-status { font-size: .76rem; padding: .08rem .42rem; }
+main section > :is(ul, ol) > li + li { margin-top: .22rem; }
+main p a:not(.lightbox), main li a { text-decoration: underline; }
+main p a:hover, main li a:hover { text-decoration-thickness: 2px; }
 h1, h2, h3 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
 main, section, figure, .quarto-float, .quarto-layout-cell { min-width: 0; }
 main p, main li { overflow-wrap: anywhere; }
@@ -96,6 +146,11 @@ figure img { max-width: 100%; height: auto; }
 }
 .wiki-table th[aria-sort="ascending"] button::after { transform: rotate(225deg); }
 @media (max-width: 620px) {
+  main h1, main h1.title { font-size: 1.72rem; }
+  main h2 { font-size: 1.45rem; margin-top: 1.8rem; }
+  main h3 { font-size: 1.25rem; margin-top: 1.4rem; }
+  main h1:not(.title) { margin-top: 2rem; }
+  main .section-meta { font-size: .88rem; line-height: 1.6; }
   .quarto-layout-row { flex-wrap: wrap; }
   .quarto-layout-cell { flex-basis: 100% !important; }
   .wiki-table button { min-height: 44px; }

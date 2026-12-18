@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from datetime import date
 import hashlib
 from graphlib import TopologicalSorter
 from html import escape
@@ -104,6 +105,14 @@ def prepare(report, workflow, figures):
                 raise ValueError(f"Missing or unsupported documentation link: {name}")
     known = {task["id"] for task in workflow["tasks"]}
     for header in re.findall(r"^#{1,6} .+$", source, re.M):
+        if "data-updated=" in header:
+            updated = re.search(r'data-updated="(\d{4}-\d{2}-\d{2})"', header)
+            if not updated:
+                raise ValueError(f'Use data-updated="YYYY-MM-DD" in {header}')
+            date.fromisoformat(updated[1])
+        if "data-evidence=" in header and not re.search(
+                r'data-evidence="(summarized|preliminary|validated|superseded)"', header):
+            raise ValueError(f"Check the evidence label in {header}")
         if "data-tasks=" not in header:
             continue
         match = re.search(r'data-tasks="([^"]+)"', header)
@@ -183,8 +192,14 @@ def render(config, source, figures):
         for path, filename in figures.items():
             shutil.copyfile(path, stage / filename)
         shutil.copyfile(HERE / "style.css", stage / "style.css")
+        (stage / "fonts").mkdir()
+        for font in (HERE / "fonts").glob("*.woff"):
+            shutil.copyfile(font, stage / "fonts" / font.name)
+        license_text = (HERE / "fonts/LICENSE").read_text(encoding="utf-8")
         js = "\n".join((HERE / name).read_text(encoding="utf-8") for name in ("report.js", "tables.js"))
-        (stage / "scripts.html").write_text(f"<script>\n{js}\n</script>", encoding="utf-8")
+        (stage / "scripts.html").write_text(
+            f'<template id="source-sans-pro-license">{escape(license_text)}</template>\n'
+            f"<script>\n{js}\n</script>", encoding="utf-8")
         result = subprocess.run([os.environ.get("QUARTO_BIN", "quarto"), "render", "--no-execute"],
                                 cwd=stage, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 encoding="utf-8", errors="replace")

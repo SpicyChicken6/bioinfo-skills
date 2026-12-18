@@ -32,7 +32,7 @@ The HTML and `.wiki-state.json` are local. Publishing requires a separately
 configured command and an explicit request. Review the whole file for sensitive
 data, including all embedded rows, full precision values, metadata and images.
 
-## Section status in the left contents panel
+## Section headings and status
 
 Use a stable, lowercase section label and double-quoted, comma-separated
 workflow task IDs. Keep the workflow block in the report. For example,
@@ -40,10 +40,23 @@ workflow task IDs. Keep the workflow block in the report. For example,
 ```markdown
 # Cohort quality {#sec-qc data-tasks="rna-qc,protein-qc"}
 
-## RNA quality {#sec-rna-qc data-tasks="rna-qc" data-evidence="preliminary"}
+## RNA quality {#sec-rna-qc data-tasks="rna-qc" data-updated="2026-10-14" data-source="Cohort v2" data-note="Review pending"}
+
+### Summary {#sec-rna-summary}
 
 # Future analyses {#sec-future data-tasks="none"}
 ```
+
+Use `#` for a major topic, `##` for a question or analysis, and `###` for a
+summary, evidence or interpretation when useful. Keep a short topic together.
+Use bold lead-ins for lists of findings that readers need to scan.
+
+Status labels appear in the left contents panel and below the heading. Under
+the heading you can add `data-updated` (YYYY-MM-DD), `data-source` (a short
+source or run reference), and `data-note` (a review note). Use plain text.
+Use the actual date of the last substantive section change. Omit unknown dates
+and leave untouched sections unchanged on a new render. Keep important caveats
+and links in the narrative too.
 
 Map task-backed sections and subsections explicitly. A shared status appears once.
 Mixed states show counts per status. Hover a task label to see its IDs, or consult
@@ -58,9 +71,16 @@ Adapt the example to real files and IDs. Use existing layouts and run identifier
 Each include or shortcode goes on its own line with blank lines around it.
 
 ```markdown
-# Which samples met quality criteria? {#sec-quality data-tasks="rna-qc"}
+# Sample quality {#sec-quality}
 
-**Finding.** Give the answer and denominator. Refer to @fig-qc and @tbl-qc.
+## Which samples met quality criteria? {#sec-passing data-tasks="rna-qc" data-source="run-003"}
+
+Give the answer and denominator. Refer to @fig-qc and @tbl-qc.
+
+### Summary {#sec-qc-summary}
+
+- **Retained samples.** Report the count and relevant threshold.
+- **Exclusions.** State the reasons and how the groups were affected.
 
 ![Describe the comparison, scale and key observation.](../../modules/rna/tasks/01-qc/agent/figures/run-003/qc.svg){#fig-qc fig-alt="Describe the plotted pattern and axes."}
 

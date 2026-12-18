@@ -91,6 +91,11 @@ def snapshot(report: Path, workflow: dict) -> dict:
     read(root / "README.md")
     for name in ("wiki.py", "wiki_changes.py", "wiki_tables.py", "style.css", "report.js", "tables.js"):
         read(root / "scripts/biofolder-wiki" / name)
+    fonts = root / "scripts/biofolder-wiki/fonts"
+    if local_path(root, fonts):
+        for path in _children(fonts):
+            if path.suffix == ".woff" or path.name == "LICENSE":
+                track(fonts, path.name, "report font")
     read(report / "_quarto.yml")
     read(report / "README.md")
     for path in [report / "index.qmd", *_children(report / "sections")]:

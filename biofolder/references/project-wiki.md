@@ -61,7 +61,10 @@ part of a skill update.
    Avoid private identifiers, secrets, and unapproved embedded rows or columns.
    Revisit synthesis, limitations and next steps when evidence changes.
 4. Map each task-backed section to its workflow IDs in the numbered left contents
-   panel. Keep optional editorial labels independent of workflow status. Refresh
+   panel. Use up to three levels of heading and concise bold lead-ins where
+   useful. Under headings, include known section update dates, sources and
+   review notes as documented in the report README. Do not reset dates on
+   untouched sections. Keep editorial labels independent of task state. Refresh
    the overview and add a dated changelog entry explaining material changes and
    superseded findings. Preserve history. A render alone never writes conclusions.
 5. Run `pixi run wiki-render`. Inspect logs and the offline page, including table

@@ -191,6 +191,28 @@ class WikiTests(unittest.TestCase):
         self.assertIn("_quarto.yml", self.cli("check", success=False).stderr)
         self.assertFalse(self.trace.exists())
 
+    def test_section_details_are_explicit_and_checked(self):
+        self.add_results()
+        original = self.section.read_text()
+        details = ('data-tasks="qc" data-updated="2024-02-29" '
+                   'data-evidence="preliminary" data-source="Run 003"')
+        self.section.write_text(original.replace("#sec-results", "#sec-results " + details))
+        self.cli("render")
+        self.assertIn(details, json.loads(self.trace.read_text())["source"])
+        for invalid in ('data-updated="2025-02-29"', 'data-updated="today"',
+                        'data-evidence="done"'):
+            self.section.write_text(original.replace("#sec-results", "#sec-results " + invalid))
+            self.cli("check", success=False)
+
+    def test_font_change_invalidates_previous_render(self):
+        self.add_results()
+        self.cli("render")
+        font = self.helper.parent / "fonts/source-sans-pro-regular.woff"
+        font.write_bytes(b"changed font")
+        self.assertIn(font.name, self.cli("check").stdout)
+        self.cli("publish", *self.uploader, success=False)
+        self.assertFalse(self.published.exists())
+
     def test_publish_hook_stops_render_before_quarto(self):
         self.cli("init")
         config = self.report / "_quarto.yml"

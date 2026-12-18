@@ -2,9 +2,20 @@
 
 Keep the reading experience close to a standard Quarto HTML document. Use a
 white page, dark gray sans-serif text, blue links, the native heading scale and
-a numbered, sticky contents panel on the left. Use locally available Source Sans
-Pro with system fallbacks. Keep the title and overview plain. Preserve project
-figure palettes, proportions and labels.
+a numbered, sticky contents panel on the left. Embed Source Sans Pro for offline
+reading. Keep the title and overview plain. Preserve project figure palettes,
+proportions and labels.
+
+Use three levels of numbered headings at 34, 28 and 23 px on desktop. Keep the
+numbers gray, the headings semibold, and a thin rule under the second level.
+Use 17 px body text at 1.5 line height and short bold lead-ins in lists.
+A muted 15 px line under a heading can carry status, the actual update date,
+a source and a review note. Keep short entries together at phone widths.
+
+The four unchanged Source Sans Pro WOFF faces and their [SIL Open Font
+License](fonts/LICENSE) come from Quarto 1.6.33's bundled reveal.js theme
+(`share/formats/revealjs/reveal/dist/theme/fonts/source-sans-pro/`). Include
+the license in every standalone HTML. Use system fallbacks for missing glyphs.
 
 On narrow screens replace the sidebar with one expandable Contents list above
 the text. Include the same short, readable status labels in both. Reserve muted
