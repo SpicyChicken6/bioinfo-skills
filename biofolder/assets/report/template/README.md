@@ -51,9 +51,10 @@ Use `#` for a major topic, `##` for a question or analysis, and `###` for a
 summary, evidence or interpretation when useful. Keep a short topic together.
 Use bold lead-ins for lists of findings that readers need to scan.
 
-Status labels appear in the left contents panel and below the heading. Under
-the heading you can add `data-updated` (YYYY-MM-DD), `data-source` (a short
-source or run reference), and `data-note` (a review note). Use plain text.
+The desktop and mobile contents show section status labels. Below the heading,
+the report displays the date, source and review note as plain text, for example
+`2026-10-14 · Cohort v2 · Review pending`. Set these optional fields with
+`data-updated` (YYYY-MM-DD), `data-source` and `data-note`.
 Use the actual date of the last substantive section change. Omit unknown dates
 and leave untouched sections unchanged on a new render. Keep important caveats
 and links in the narrative too.

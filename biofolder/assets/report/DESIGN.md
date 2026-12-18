@@ -9,8 +9,10 @@ proportions and labels.
 Use three levels of numbered headings at 34, 28 and 23 px on desktop. Keep the
 numbers gray, the headings semibold, and a thin rule under the second level.
 Use 17 px body text at 1.5 line height and short bold lead-ins in lists.
-A muted 15 px line under a heading can carry status, the actual update date,
-a source and a review note. Keep short entries together at phone widths.
+Under a heading, show a muted 15 px line with the date, source and review note
+in that order, separated by middle dots. Omit empty fields and empty lines.
+Use a bare YYYY-MM-DD date. Keep status badges in the contents and workflow.
+Keep short entries together at phone widths.
 
 The four unchanged Source Sans Pro WOFF faces and their [SIL Open Font
 License](fonts/LICENSE) come from Quarto 1.6.33's bundled reveal.js theme

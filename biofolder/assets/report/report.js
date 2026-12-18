@@ -175,7 +175,7 @@
     });
   }
 
-  // Reuse the same statuses in the contents and the document. Dates are editorial.
+  // Keep section statuses in the contents and provenance under the heading.
   function labelSections(toc) {
     const links = new Map(Array.from(toc.querySelectorAll('a[href^="#"]'),
       link => [link.hash.slice(1), link]));
@@ -184,17 +184,13 @@
       const {tasks, evidence, updated, source, note} = section.dataset;
       if (!heading || !(tasks || evidence || updated || source || note)) continue;
       const link = links.get(section.id);
-      const meta = document.createElement("p");
-      meta.className = "section-meta";
-      const labels = document.createElement("span");
       function badge(type, label, title) {
+        if (!link) return;
         const span = document.createElement("span");
         span.className = "section-status " + type;
         span.textContent = label;
         span.title = title;
-        link?.append(" ", span.cloneNode(true));
-        if (labels.childElementCount) labels.append(" ");
-        labels.append(span);
+        link.append(" ", span);
       }
       if (tasks === "none") badge("todo", "no task yet", "No corresponding workflow task");
       else if (tasks) {
@@ -215,12 +211,15 @@
         }
       }
       if (evidence) badge(evidence, evidence, "Evidence assessment");
-      if (labels.childElementCount) meta.append(labels);
+      if (!(updated || source || note)) continue;
+      const meta = document.createElement("p");
+      meta.className = "section-meta";
       if (updated) {
         const time = document.createElement("time");
         time.dateTime = updated;
-        time.textContent = "Updated " + updated;
-        if (meta.childElementCount) meta.append(" ");
+        time.title = "Last updated " + updated;
+        time.setAttribute("aria-label", time.title);
+        time.textContent = updated;
         meta.append(time);
       }
       for (const text of [source, note]) {
