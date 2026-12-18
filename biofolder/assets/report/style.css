@@ -97,15 +97,56 @@ figure img { max-width: 100%; height: auto; }
 #evidence-index a { display: flex; align-items: center; gap: 1rem; padding: .55rem 0; }
 #evidence-index img { width: 6.5rem; max-height: 4rem; object-fit: contain; }
 #evidence-index span { overflow-wrap: anywhere; }
-.stage-map { display: flex; flex-wrap: wrap; gap: .7rem 2rem; padding-block: .35rem .8rem; }
-.stage-map > div { position: relative; min-width: 0; }
-.stage-map > div + div::before {
-  content: ""; position: absolute; left: -1.35rem; top: .5rem;
-  width: .5rem; height: .5rem; border: solid var(--muted);
-  border-width: 1px 1px 0 0; transform: rotate(45deg);
+/* Curves connect related ideas. Only workflow dependencies have arrowheads. */
+.branching, .stage-map { position: relative; break-inside: avoid; }
+.diagram-lines {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  fill: none; stroke: var(--number); stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round;
 }
-.stage-map strong { color: var(--muted); font-size: .9rem; }
-.stage-map a { display: block; font-size: .9rem; overflow-wrap: anywhere; }
+.branching {
+  display: grid; grid-template-columns: 1fr 27% 1fr; align-items: center;
+  margin: 1.4rem 0 1rem; padding: .5rem 0;
+}
+.branching > p {
+  grid-area: 1 / 2; z-index: 1; text-align: center; text-wrap: balance;
+  margin: 0; padding: .5rem; font-size: 1.2rem; line-height: 1.25; font-weight: 600;
+}
+.branching ul { list-style: none; margin: 0; padding: 0; }
+.branching > ul {
+  grid-area: 1 / 1 / 2 / 4; display: grid; grid-template-columns: 1fr 1fr;
+  gap: 2.1rem 46%; align-items: center;
+}
+.branching > ul > li { line-height: 1.35; font-weight: 600; text-wrap: balance; }
+.branching > ul > li:nth-child(odd) { text-align: right; }
+.branching li > p { margin: 0; }
+.branching li ul { margin-top: .22rem; font-size: .93rem; color: var(--muted); font-weight: 400; }
+.branching li li + li { margin-top: .12rem; }
+main section:has(> .mind-map) { container-type: inline-size; }
+@container (max-width: 34rem) {
+  .branching { display: block; margin-top: .5rem; }
+  .branching > p { text-align: left; padding: 0; font-size: 1.1rem; }
+  .branching > ul { display: block; padding-left: 2.2rem; }
+  .branching > ul > li:nth-child(n) { margin-top: 1.15rem; text-align: left; }
+  .branching > ul > li > a { padding-block: .45rem; }
+}
+.flow-frame { overflow-x: auto; container-type: inline-size; margin-bottom: 1rem; }
+.stage-map {
+  display: flex; gap: 3rem; padding: .55rem .3rem; align-items: center;
+}
+.flow-stage { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; gap: 1rem; }
+.stage-map a {
+  display: grid; grid-template-rows: 1fr auto; place-items: center;
+  text-align: center; text-wrap: balance; overflow-wrap: anywhere; line-height: 1.25;
+  font-size: .96rem; font-weight: 600; padding: .65rem .4rem; gap: .32rem;
+  border: 1px solid var(--number); border-radius: .25rem; color: var(--ink); text-decoration: none;
+}
+.stage-map a:is(:hover, :focus-visible) { border-color: var(--link); color: var(--link); text-decoration: none; }
+.stage-map .section-status { font-size: .76rem; font-weight: 400; }
+.stage-map.vertical { flex-direction: column; gap: 2.2rem; min-width: max-content; }
+.stage-map.vertical .flow-stage { flex-direction: row; gap: .7rem; }
+.stage-map.vertical .flow-stage a { width: clamp(7rem, 46cqi, 12rem); }
+.stage-map.vertical .flow-stage a:only-child { width: min(70cqi, 12rem); }
+#workflow td a { display: inline-block; max-width: 100%; }
 
 .wiki-table, .wiki-table-scroll { text-align: left; font-variant-numeric: tabular-nums; }
 .wiki-table-scroll { width: 100%; overflow-x: auto; }
@@ -157,10 +198,6 @@ figure img { max-width: 100%; height: auto; }
   .wiki-table-scroll :is(td, th) { padding-inline: .3rem; }
   .wiki-table-scroll, .wiki-table-tools, .wiki-table-pages { font-variant-numeric: tabular-nums; font-size: .86rem; }
   .wiki-table-tools input { flex: 1 1 8rem; min-width: 0; }
-  .stage-map { display: block; }
-  .stage-map > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .7rem; }
-  .stage-map > div + div::before { display: none; }
-  .stage-map a { padding-block: .3rem; }
   #evidence-index img { width: 4.7rem; }
 }
 @media (prefers-reduced-motion: reduce) {

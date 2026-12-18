@@ -26,3 +26,10 @@ Place evidence next to its finding. Keep controls small, familiar and keyboard
 accessible. Align numeric columns to the right. Wide tables scroll within their
 own region. Stack figure panels on phones. Use the evidence index for navigation
 and native disclosures for secondary details. Keep key limitations in view.
+
+Use arrowheads for task dependencies and plain curves for related ideas.
+Keep task names and statuses legible at body size. Draw the workflow from left
+to right where it fits and top to bottom on narrow screens. Keep the complete
+table below it. Center the question in a mind map, put short linked topics on
+either side, and use a vertical branch on phones. Keep diagram text selectable,
+links keyboard accessible, and the underlying table and outline readable offline.

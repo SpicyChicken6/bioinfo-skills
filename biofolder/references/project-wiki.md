@@ -60,6 +60,9 @@ part of a skill update.
    in place. Cite the task, workspace, run ID, data version and methods entry.
    Avoid private identifiers, secrets, and unapproved embedded rows or columns.
    Revisit synthesis, limitations and next steps when evidence changes.
+   The workflow block draws the task flowchart from recorded dependencies.
+   For an overview of related questions, findings and decisions, use the
+   optional linked mind map in the [authoring guide](../assets/report/template/README.md#flowcharts-and-mind-maps).
 4. Map each task-backed section to its workflow IDs in the numbered left contents
    panel. Use up to three levels of heading and concise bold lead-ins where
    useful. Under headings, include known section update dates, sources and

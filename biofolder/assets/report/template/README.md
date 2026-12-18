@@ -65,6 +65,39 @@ the attribute on purely narrative sections. The optional editorial label
 `data-evidence` can be `summarized`, `preliminary`, `validated` or `superseded`.
 Use it only when supported by project records. It is independent of task state.
 
+## Flowcharts and mind maps
+
+The `{{< workflow >}}` block shows a task flowchart above the table when
+`docs/workflow.yaml` contains dependencies. Each arrow points from a prerequisite
+to a dependent task. Select a task to jump to its table row. The chart uses the
+same names and statuses as the table and starts collapsed above 12 tasks.
+Check the links and the direction of the arrows after changes to the workflow.
+
+For a mind map, put a short question and a Markdown list inside a `.mind-map`
+block. Give each branch a descriptive link to a section, figure or table in
+the report. Use nested bullets for short findings or open questions. For example,
+
+```markdown
+## Study mind map {#sec-mind-map}
+
+::: {.mind-map}
+Which samples can we compare?
+
+- [Study design](#sec-design)
+    - How were samples paired?
+- [Results](#sec-results)
+    - Which pairs passed both checks?
+- [Limitations](#sec-limitations)
+    - Where do the measurements disagree?
+- [Next steps](#sec-next)
+    - Which pairs still need review?
+:::
+```
+
+Curate these branches when the evidence changes. Keep the numerical evidence
+in the linked plots and tables. Both diagrams work offline. With JavaScript
+disabled, readers can still use the linked outline and the workflow table.
+
 ## Finding template
 
 Adapt the example to real files and IDs. Use existing layouts and run identifiers.
