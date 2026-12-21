@@ -160,6 +160,11 @@ before work. Follow the user's scope and existing project conventions.
 - Keep the canonical plan in `docs/workflow.yaml` and task methods in
   `agent/docs/methods.md`. An optional `agent/docs/workflow.md` can describe
   orchestration and link to the methods record.
+- Use [Diagram Design](https://github.com/cathrynlavery/diagram-design/tree/main/skills/diagram-design)
+  (`diagram-design`) by default for workflow charts in docs, methods and reports.
+  Follow the [chart guide](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/biofolder/references/workflow-yaml.md#workflow-charts).
+  Verify prerequisite arrows against `depends_on` and analysis steps against
+  recorded methods. Keep the chart separate from the generated preview.
 - Reading the plan does not authorize executing tasks or editing the plan.
   Change only requested fields and preserve unrelated content and layout.
 - After creating or updating the YAML, run Research Flow through the project

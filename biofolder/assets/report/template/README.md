@@ -74,6 +74,13 @@ to a dependent task. Select a task to jump to its table row. The chart uses the
 same names and statuses as the table and starts collapsed above 12 tasks.
 Check the links and the direction of the arrows after changes to the workflow.
 
+Use [Diagram Design](https://github.com/cathrynlavery/diagram-design/tree/main/skills/diagram-design)
+(`diagram-design`) for authored workflow charts. Keep the linked workflow block.
+Use an offline SVG with alt text and a caption near the relevant methods or
+finding. Check arrows against `depends_on` for task dependencies and against
+the methods record for analysis steps. Distinguish plans from completed work
+and check that the figure remains readable in the rendered offline report.
+
 For a mind map, put a short question and a Markdown list inside a `.mind-map`
 block. Give each branch a descriptive link to a section, figure or table in
 the report. Use nested bullets for short findings or open questions. For example,

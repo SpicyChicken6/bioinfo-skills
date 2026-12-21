@@ -1,6 +1,6 @@
 ---
 name: biofolder
-description: Initialize and maintain bioinformatics projects with root READMEs for project background and research questions, concise module/task READMEs, modality modules, agent/manual workspaces, Git, Pixi, optional Quarto project wikis, and manual-result cloud uploads. Use when starting a project, documenting its purpose or tasks, placing analysis files, reorganizing work, creating or updating a project wiki or results report, checking report freshness, or setting up result sync.
+description: Initialize and maintain bioinformatics projects with root READMEs for project background and research questions, concise module/task READMEs, modality modules, agent/manual workspaces, Git, Pixi, optional Quarto project wikis, and manual-result cloud uploads. Use when starting a project, documenting its purpose or tasks, placing analysis files, reorganizing work, creating or updating a project wiki or results report, drawing project workflows or analysis flowcharts, checking report freshness, or setting up result sync.
 ---
 
 # Biofolder
@@ -60,6 +60,14 @@ migrate existing project files; apply those changes only within the requested sc
    Review tracking exclusions and commit the scaffold and environment definitions,
    preserving unrelated work. Report checks, unresolved choices, and incomplete
    setup. Initialization does not include scientific analyses or publication.
+
+## Workflow charts
+
+Use [Diagram Design](https://github.com/cathrynlavery/diagram-design/tree/main/skills/diagram-design)
+(`diagram-design`) by default for new or revised workflow charts in project docs,
+task methods and Quarto reports. Follow the [chart guide](references/workflow-yaml.md#workflow-charts)
+to choose a view, check dependencies and deliver an offline figure. Keep the
+automatic Research Flow preview and the report's linked workflow block intact.
 
 ## Project wiki (optional)
 
