@@ -126,13 +126,13 @@ Load the relevant installed skill or follow its linked instructions.
 ## Environments
 
 - Respect existing environments and site policy. Default to one shared Pixi
-  workspace with Python, R, JupyterLab and kernels. Use a pinned Docker or
-  Singularity/Apptainer image when it simplifies dependencies or suits the
-  platform. An image can cover one tool or the whole project.
+  workspace with Python, R, JupyterLab and kernels. A container can cover
+  one tool or the whole project.
 - Use `config/environment.yaml` only for runtime settings missing from existing
   configuration, such as a container image pin, mounts or resource limits.
-- For containers, pin an OCI image by digest or record the SIF source and
-  checksum. Record the exact launch command and image in the task's run summary.
+- For containers on shared servers, prefer Singularity or Apptainer. Reuse
+  a trusted SIF or convert a Docker/OCI image pinned by digest. Record the
+  source image, SIF checksum, runtime version and command for each run.
   Keep inputs read-only and outputs writable by the user. Verify the tool and
   paths on the target platform. Exclude images, caches and credentials from Git.
 - For Pixi, reuse `pixi.toml` or a Pixi-enabled `pyproject.toml`. Track the

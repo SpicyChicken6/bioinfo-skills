@@ -21,27 +21,17 @@ and lockfile, and record actual commands in task methods.
 
 ## Containers
 
-Use Docker where it is supported or Singularity/Apptainer on clusters that
-provide it. Reuse the project's scheduler or workflow profile. For example, if
-one tool has a validated cluster image, run just that step with the image and
-keep notebooks in the existing Pixi environment.
-
-- Prefer an image from the project, tool maintainers or a trusted registry.
-  Pin the repository and digest for an OCI image. For a local SIF, record its
-  source and SHA-256 checksum. Keep image files and caches out of Git.
-- Link the runtime configuration from `agent/docs/methods.md`. Record the
-  runtime version, exact image identifier and launch command for each run.
-- Mount only required paths. Keep inputs read-only, direct outputs to the
-  task's `agent/` workspace and ensure the user can write the results.
-  Keep credentials out of images and tracked files.
-- Check the image on the target architecture and compute node with a version
-  or import check. Verify input visibility and output permissions before
-  starting work. Report runtime or site restrictions that block verification.
-
-For a container-only project, run the helper with Python 3 in a suitable
-environment with the project mounted at its working directory. Provide rclone for
-[result sync](sync-results.md). Keep project tools out of specialized analysis
-images that do not need them.
+- Prefer Singularity or Apptainer on shared servers and clusters. Reuse a
+  trusted SIF when available. Use Docker directly only where permitted.
+- Set `IMAGE` to a trusted Docker/OCI registry path pinned by digest.
+  Run [`singularity pull tool.sif "docker://$IMAGE"`](https://docs.sylabs.io/guides/latest/user-guide/cli/singularity_pull.html)
+  or [`apptainer pull tool.sif "docker://$IMAGE"`](https://apptainer.org/docs/user/latest/cli/apptainer_pull.html)
+  once and reuse the SIF. Neither command needs a Docker daemon.
+- Verify the tool and paths on the target node. Mount only required paths,
+  keep inputs read-only and write outputs to the task's run directories.
+- In `agent/docs/methods.md`, record the runtime version and command for each
+  run. Include the source image and SIF SHA-256 checksum or link to them in
+  `config/environment.yaml`.
 
 ## Pixi starter packages
 

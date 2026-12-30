@@ -27,10 +27,10 @@ The update source is [the Biofolder directory on GitHub](https://github.com/Spic
    instructions.
 3. Choose and verify the [environment](references/pixi-environment.md). Reuse
    existing setups. Default to Pixi for shared Python, R and notebook tools.
-   Prefer a pinned Docker or Singularity/Apptainer image when it simplifies a
-   toolchain or fits the compute platform. A single task can use an image
-   while the rest of the project stays on Pixi. Use `config/environment.yaml`
-   only for runtime settings that existing configuration doesn't cover.
+   For [containerized tools](references/pixi-environment.md#containers) on
+   shared servers, prefer Singularity or Apptainer. Pull Docker/OCI images
+   into reusable SIF files. Keep the rest of the project on Pixi as needed.
+   Use `config/environment.yaml` only for runtime settings missing elsewhere.
 4. Install the [project commands](references/scaffold-commands.md). Create an
    unnumbered module per modality or major component, including integration
    when needed. Give tasks stable, zero-padded numbers. Preserve existing

@@ -39,8 +39,9 @@ README and an `agent/` workspace. Users can add `manual/` alongside it when need
 
 [Choose an environment](biofolder/references/pixi-environment.md) for the
 project or individual tools. Pixi is the default for Python, R and JupyterLab.
-Use a pinned Docker or Singularity/Apptainer image when it simplifies setup
-or fits the cluster. The [project commands](biofolder/references/scaffold-commands.md)
+For containers on shared servers, prefer Singularity or Apptainer and
+[pull Docker images into reusable SIF files](biofolder/references/pixi-environment.md#containers).
+The [project commands](biofolder/references/scaffold-commands.md)
 work through Pixi or directly with Python.
 
 ```bash
