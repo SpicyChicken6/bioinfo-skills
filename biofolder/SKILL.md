@@ -7,8 +7,7 @@ description: Organize bioinformatics projects into modules and tasks, set up rep
 
 Organize work under `modules/<module>/tasks/<NN-task>/`. Each new task gets
 a shared `README.md` and one workspace, `agent/`. Users can add `manual/`
-alongside it when needed. Create or edit `manual/` only on explicit request
-and preserve existing human work.
+alongside it when needed.
 
 Follow the [project rules](assets/AGENTS.md) and adapt the
 [example layout](references/project-layout.md) to the user's conventions.
