@@ -31,6 +31,27 @@ local-only switch, isolate a nonpublishing build or report the blocker.
 - **Publishing** — Only for an explicit deployment request, follow the project's
   deployment instructions and [publishing checks](references/toolkit.md#optional-publishing).
 
+## Scientific writing and reporting
+
+When drafting or revising wiki content, use the relevant installed skills
+or consult their linked instructions. Ground summaries in the project's
+methods, accepted results and human reviews. Flag missing details.
+
+- Use [nature-writing](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-writing/SKILL.md)
+  to organize methods and findings by research question and
+  [nature-polishing](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-polishing/SKILL.md)
+  to clarify the prose without strengthening claims.
+- Use [nature-statistics](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-statistics/SKILL.md)
+  to check sample sizes, comparisons, effect estimates and uncertainty
+  across methods, results, tables and figure legends.
+- Use [nature-figure](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-figure/SKILL.md)
+  to review existing figures for legibility, labels, units and captions.
+  Flag discrepancies and preserve the source figures.
+- Use [nature-data](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-data/SKILL.md)
+  to trace findings to dataset versions and summarize availability. Check
+  the relevant project or module `data/README.md` when present. Cite approved
+  dataset records or access routes and omit restricted paths and data.
+
 ## Update and verify
 
 1. Check freshness first. Use task README **Output** links and methods to identify

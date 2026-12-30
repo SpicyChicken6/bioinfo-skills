@@ -20,7 +20,7 @@ project/
 │   ├── environment.yaml               # Optional runtime settings such as image pins and mounts
 │   └── plotting.yaml                  # Optional group colors and reference plots
 ├── data/                              # Inputs and datasets shared across modules
-│   ├── README.md                      # Sources, locations, provenance, access notes
+│   ├── README.md                      # Shared datasets, versions, provenance and access
 │   ├── raw/                           # Original shared inputs (read-only)
 │   ├── metadata/                      # Sample sheets and data dictionaries
 │   ├── interim/                       # Shared intermediate datasets
@@ -40,7 +40,7 @@ project/
 │   │   │   ├── methods.md             # Only for shared procedures
 │   │   │   └── decisions.md           # Only for decisions affecting multiple tasks
 │   │   ├── data/                      # Data specific to this module
-│   │   │   ├── README.md
+│   │   │   ├── README.md              # Module-specific datasets and terms of use
 │   │   │   ├── raw/                   # Original transcriptomics inputs
 │   │   │   ├── metadata/
 │   │   │   ├── interim/               # Intermediate data reused across tasks
@@ -97,6 +97,13 @@ project/
     └── YYYY-MM-DD_description/
         └── README.md                  # Retirement reason, original paths, replacements
 ```
+
+## Dataset records
+
+Adapt the [dataset template](../assets/data-README.md) for shared inputs in
+`data/README.md` or module-specific inputs in `modules/<module>/data/README.md`.
+Link each task's methods to the dataset version it used. Reuse existing
+records and add entries only when there are datasets to document.
 
 ## Plotting preferences
 

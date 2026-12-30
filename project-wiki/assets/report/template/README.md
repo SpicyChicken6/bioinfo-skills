@@ -20,6 +20,9 @@ any changes or errors without editing files or rendering.
    Put the evidence next to the claim. Identify the exact task, workspace, run,
    input version and methods entry. Keep important caveats visible, including
    those from failed or partial runs. Reference figures and tables in place.
+   Follow the [scientific reporting guidance](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md#scientific-writing-and-reporting)
+   and verify dataset versions and access terms in the relevant project or
+   module `data/README.md` when available.
 3. Refresh the overview and status mappings, and record the date and substantive
    changes in `sections/90-changelog.qmd`. Keep previous entries and explain
    replaced findings. Remove unused starter headings and include lines.
@@ -186,7 +189,8 @@ reviews, run headings, caveat lines and project sources. Map tasks with a
 `Workflow ID: rna-qc` line in the task README or a README path in workflow
 notes for downstream warnings. It checks local file inputs relative to `docs/`.
 Uncited raw or large inputs and outputs use size and modification time.
-External sources, unlinked run folders, prose and scientific validity require
-manual review. A changed source prompts review, never automatic replacement.
+Review dataset access terms, external sources, unlinked run folders, prose
+and scientific validity manually. A changed source prompts review, never
+automatic replacement.
 If a check fails, treat older HTML as stale. During a requested update, fix
 the relevant report source and retry.

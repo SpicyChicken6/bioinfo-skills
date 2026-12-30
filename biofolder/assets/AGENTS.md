@@ -37,9 +37,16 @@ Run these commands from the project root. Choose one column per operation.
 
 ## Data and settings
 
-- Reference shared inputs in place. Record sources, versions, locations and
-  access notes in the project or module `data/README.md`. Preserve raw inputs.
-  Link upstream artifacts to their producing tasks, runs and methods.
+- Preserve raw inputs and reference them in place. Use the
+  [dataset template](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/biofolder/assets/data-README.md)
+  to record each dataset's source, version, location and permitted uses in
+  `data/README.md` at the project or module level. Link upstream artifacts
+  to their producing tasks, runs and methods.
+- Use [nature-data](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-data/SKILL.md)
+  to review provenance, access conditions, sharing plans and FAIR metadata.
+  Flag missing information and unresolved restrictions. Before sharing
+  restricted data externally, verify that the terms permit it and obtain
+  explicit human approval.
 - Keep task work under `agent/`. Use `code/` and `tests/` for implementation,
   `data/interim/` for intermediates, `data/processed/` for analysis-ready
   datasets and `tables/` for findings.
