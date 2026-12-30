@@ -64,7 +64,7 @@ python3 ../../scripts/biofolder.py task enrichment
   the requested subfolders, such as `manual/figures/`, on explicit request.
 - Commands print the path and leave existing tasks untouched. After adding a
   task, link its README under **Tasks** in the module README. The helper only
-  links the tasks directory. Plan changes and analysis runs are separate.
+  links the tasks directory.
 
 Verify root and module-local calls in a temporary project. Repeat a call to
 confirm it preserves existing files and does not add `manual/`.

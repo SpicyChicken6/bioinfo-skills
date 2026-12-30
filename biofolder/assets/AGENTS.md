@@ -1,14 +1,13 @@
 # Project instructions
 
-Read the project README, `docs/workflow.yaml`, and relevant module/task READMEs
-before work. Follow the user's scope and existing project conventions.
+Before starting work, read the project README and the relevant module and task
+READMEs. Follow the user's scope and existing project conventions.
 
 ## Communication and documentation
 
 - Keep responses and overviews concise. Raise decisions when user input is
   needed or the choice materially changes the analysis.
 - Limit the root `README.md` to project background and research questions.
-  Keep tasks and dependencies in `docs/workflow.yaml`.
 - Module READMEs use **Description**, optional **Requirements** and **Tasks**
   with links to task READMEs. Reference shared configuration for conventions
   such as sample-group colors.
@@ -34,11 +33,10 @@ Load the relevant installed skill or follow its linked instructions.
 
 - Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
   for workflow charts and methods diagrams in docs, figures and reports.
-  Keep these separate from the automatic Research Flow preview.
 - Use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
   to create, check or update the Quarto report in `docs/report/` on request.
   Read existing report instructions first. Checks are read-only. Updates
-  render locally without rerunning analyses, editing the plan or publishing.
+  render locally without rerunning analyses or publishing.
 
 ## Structure and ownership
 
@@ -109,8 +107,8 @@ Load the relevant installed skill or follow its linked instructions.
   contents before allowing post-link scripts for a single command. Respect
   execution policy denials. Follow the
   [environment guide](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/biofolder/references/pixi-environment.md)
-  for package fallbacks and Research Flow setup.
-- Verify packages, required data and Research Flow in their selected runtimes.
+  for package fallbacks.
+- Verify packages and required data in their selected runtimes.
   Set up Jupyter MCP and collaboration only on request. Verify the connection,
   shared editing and execution. Report incomplete setup.
 
@@ -130,22 +128,3 @@ Load the relevant installed skill or follow its linked instructions.
 - Track source, docs, configuration, environment definitions, and selected small
   artifacts. Exclude raw/private/large datasets, secrets, environments, and caches
   according to project policy. Report commits and anything left uncommitted.
-
-## Workflow documentation
-
-- Keep the canonical plan in `docs/workflow.yaml` and task methods in
-  `agent/docs/methods.md`. An optional `agent/docs/workflow.md` can describe
-  orchestration and link to the methods record.
-- Use [research-flow](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-flow/SKILL.md)
-  to interpret dependencies, recorded progress and artifacts.
-  Reading the plan does not authorize executing tasks or editing the plan.
-  Change only requested fields and preserve unrelated content and layout.
-- After creating or updating the YAML, run Research Flow in its configured
-  environment to regenerate `docs/workflow-preview.html`, a self-contained,
-  read-only viewer. Use the
-  [preview recipe](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/biofolder/references/workflow-yaml.md#regenerate-the-preview);
-  it also supports an SVG figure when needed. Verify and link the refreshed file
-  in the response. If generation fails, report it and mark any old preview stale.
-  Keep YAML canonical. Preview generation must never rewrite it or execute tasks.
-- YAML artifact paths are relative to `docs/`; commands run from the project root.
-  Preserve another path base if an existing plan explicitly declares one.

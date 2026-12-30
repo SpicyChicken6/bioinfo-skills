@@ -4,7 +4,7 @@ Portable skills for bioinformatics and research, usable by Codex and Claude Code
 
 | Skill | Purpose |
 | --- | --- |
-| [biofolder](biofolder/SKILL.md) | Organize tasks, set up Git and reproducible environments, maintain workflow previews and sync manual results. |
+| [biofolder](biofolder/SKILL.md) | Organize tasks, set up Git and reproducible environments, document methods and sync manual results. |
 | [research-diagrams](research-diagrams/SKILL.md) | Draw project dependency graphs, methods flowcharts and data flow maps for reports, papers and slides. |
 | [project-wiki](project-wiki/SKILL.md) | Create and update offline Quarto research reports or check which findings need review. |
 | [devfolder](devfolder/SKILL.md) | Start software projects with Pixi, a lightweight monorepo, UI design guidance, and a visual development plan. Set up branch-only agent files and worktree cleanup when needed. |
@@ -34,9 +34,8 @@ Pixi environment. Reference datasets in place and skip analysis for now.
 
 Start with the [example layout](biofolder/references/project-layout.md),
 [project README](biofolder/assets/project-README.md) and
-[project instructions](biofolder/assets/AGENTS.md). The plan lives in
-`docs/workflow.yaml`. Each task gets a shared README and an `agent/` workspace.
-Users can add `manual/` alongside it when needed.
+[project instructions](biofolder/assets/AGENTS.md). Each task gets a shared
+README and an `agent/` workspace. Users can add `manual/` alongside it when needed.
 
 [Choose an environment](biofolder/references/pixi-environment.md) for the
 project or individual tools. Pixi is the default for Python, R and JupyterLab.
@@ -70,10 +69,10 @@ be used, including Box, OneDrive, and Google Drive.
 
 ## Read the plan, draw a diagram or update the wiki
 
-Install each skill as its own directory. For the full Biofolder workflow,
-keep `biofolder`, `research-flow`, `research-diagrams` and `project-wiki` side
-by side. The [project instructions](biofolder/assets/AGENTS.md) point agents
-to the appropriate skill when needed.
+Install these skills independently as needed. [Research Flow](research-flow/SKILL.md)
+reads existing plans. [Research Diagrams](research-diagrams/SKILL.md) draws
+custom figures. The [Project Wiki toolkit](project-wiki/references/toolkit.md)
+uses an existing plan to check and render its bundled report.
 
 ```text
 Use research-flow to explain which tasks the multimodal integration depends on.
@@ -86,11 +85,6 @@ Use project-wiki to check whether the results report is current without editing 
 
 For the visual editor, see the [Research Flow installation guide](https://github.com/SpicyChicken6/research-flow/blob/main/docs/install.md)
 and [releases](https://github.com/SpicyChicken6/research-flow/releases).
-
-Biofolder keeps the automatic workflow preview current after plan edits.
-[Research Diagrams](research-diagrams/SKILL.md) creates separate figures.
-[Project Wiki](project-wiki/SKILL.md) can use it for custom illustrations
-and keeps its built-in workflow chart linked to the plan.
 
 Existing wikis retain `docs/report/`, `scripts/biofolder-wiki/` and the
 `pixi run wiki-check` and `pixi run wiki-render` commands. Rendering produces

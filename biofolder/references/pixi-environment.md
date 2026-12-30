@@ -20,7 +20,7 @@ scaffolding and report what remains unverified.
 Use Docker where it is supported or Singularity/Apptainer on clusters that
 provide it. Reuse the project's scheduler or workflow profile. For example, if
 one tool has a validated cluster image, run just that step with the image and
-keep notebooks and Research Flow in the existing Pixi environment.
+keep notebooks in the existing Pixi environment.
 
 - Prefer an image from the project, tool maintainers or a trusted registry.
   Pin the repository and digest for an OCI image. For a local SIF, record its
@@ -37,8 +37,7 @@ keep notebooks and Research Flow in the existing Pixi environment.
   starting work. Report runtime or site restrictions that block verification.
 
 For a container-only project, run the helper with Python 3 in a suitable
-environment with the project mounted at its working directory. Verify
-[Research Flow](#research-flow) there for previews and provide rclone for
+environment with the project mounted at its working directory. Provide rclone for
 [result sync](sync-results.md). Keep project tools out of specialized analysis
 images that do not need them.
 
@@ -61,7 +60,7 @@ Install the baseline from conda-forge and add domain packages as needed.
 | File formats | `pyyaml`, `openpyxl` | `r-readxl`, `r-jsonlite`, `r-yaml` |
 | Testing | `pytest` | Base R checks |
 
-Include [Research Flow](#research-flow) and `rclone`. Install the environment
+Include `rclone` for [result sync](sync-results.md). Install the environment
 and verify both runtimes, package loading, notebook kernels and
 `pixi run --locked rclone version`. Keep cloud credential setup separate.
 
@@ -85,21 +84,6 @@ and verify both runtimes, package loading, notebook kernels and
   explain the blocker and request approval without retrying by another route.
 
 See the [Pixi documentation](https://pixi.prefix.dev/latest/) for command details.
-
-## Research Flow
-
-Reuse a compatible installation. Otherwise use a versioned wheel from the
-[official releases](https://github.com/SpicyChicken6/research-flow/releases)
-or a source build pinned to a full upstream commit if the required renderers
-are unreleased. In Pixi, use a managed PyPI dependency and track the resolved
-source in the manifest and lockfile. For containers, pin it in the image build.
-Preserve explicit project pins.
-
-Verify the CLI and read-only YAML parser without starting a server. Check
-`research_flow.workflow_html.render_workflow_html` in the selected Python
-runtime and `research_flow.workflow_plot.render_workflow_svg` for figures.
-[Generate the preview](workflow-yaml.md#regenerate-the-preview) to confirm
-support. Report any constraint that blocks generation.
 
 ## Jupyter and MCP
 

@@ -31,8 +31,6 @@ project/
 │   │   ├── index.qmd                  # Section order
 │   │   ├── sections/                  # Findings by research question
 │   │   └── report.html                # Generated offline HTML, Git-ignored
-│   ├── workflow.yaml                  # Canonical task list and dependencies (Research Flow)
-│   ├── workflow-preview.html          # Offline viewer refreshed after YAML edits
 │   ├── environment.md                 # Image pins, runtime and launch details if needed
 │   ├── methods.md                     # Optional cross-task methods overview
 │   └── decisions.md                   # Decisions that affect multiple tasks
@@ -59,8 +57,7 @@ project/
 │   │       │       ├── tables/
 │   │       │       ├── docs/
 │   │       │       │   ├── methods.md  # Task inputs, data processing, analysis, and validation
-│   │       │       │   ├── review.md   # Optional human-written review and next-task guidance
-│   │       │       │   └── workflow.md # Optional orchestration notes linking to methods.md
+│   │       │       │   └── review.md   # Optional human-written review and next-task guidance
 │   │       │       └── logs/
 │   │       └── 02-differential-expression/
 │   │           ├── README.md
@@ -86,8 +83,7 @@ project/
 
 The [scaffold commands](scaffold-commands.md) create the task README, `agent/`
 subdirectories and [methods record](../assets/task-methods.md) linked from
-**Plan**. Existing tasks keep their contents and numbers. Dependencies belong
-in the [workflow plan](workflow-yaml.md).
+**Plan**. Existing tasks keep their contents and numbers.
 
 Users can add `manual/` beside `agent/` when needed. For example, a user who
 wants to keep their own figures can run this from the project root.

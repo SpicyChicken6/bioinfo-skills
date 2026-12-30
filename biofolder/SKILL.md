@@ -34,9 +34,7 @@ The update source is [the Biofolder directory on GitHub](https://github.com/Spic
    unnumbered module per modality or major component, including integration
    when needed. Give tasks stable, zero-padded numbers. Preserve existing
    names and reference datasets in place.
-5. Draft the initial [workflow plan](references/workflow-yaml.md) and generate
-   its preview as described below. Offer a project wiki.
-6. Check the layout, links, runtime, packages and preview. Review Git exclusions
+5. Check the layout, links, runtime and packages. Review Git exclusions
    and commit the scaffold and environment definitions separately from unrelated
    work. Report incomplete setup and outstanding decisions.
 
@@ -70,13 +68,7 @@ separate from initialization unless requested.
   them. Document the original path, reason and replacement for archived work.
   Follow the [Git rules](assets/AGENTS.md#git) for session checkpoints.
 
-## Workflow and results
-
-Keep task status and dependencies in `docs/workflow.yaml`. Edit an existing
-plan only when requested. After creating or changing the plan,
-[regenerate and verify the preview](references/workflow-yaml.md#regenerate-the-preview)
-and link `docs/workflow-preview.html` in the response. If generation fails,
-report the failure and flag any previous preview as stale.
+## Sync results
 
 For [result sync](references/sync-results.md), preview existing manual outputs
 using a configured rclone remote. Upload only on request. Never substitute
@@ -86,8 +78,6 @@ agent outputs when a task has no manual results.
 
 Use the installed skill when available. Otherwise follow its linked instructions.
 
-- [research-flow](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-flow/SKILL.md)
-  interprets recorded status, dependencies and artifacts.
 - [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
   creates custom workflow charts and methods diagrams.
 - [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
