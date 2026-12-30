@@ -9,11 +9,19 @@ Portable skills for bioinformatics and research, usable by Codex and Claude Code
 | [project-wiki](project-wiki/SKILL.md) | Create and update offline Quarto research reports or check which findings need review. |
 | [devfolder](devfolder/SKILL.md) | Start software projects with Pixi, a lightweight monorepo, UI design guidance, and a visual development plan. Set up branch-only agent files and worktree cleanup when needed. |
 | [research-flow](research-flow/SKILL.md) | Read workflow YAML as context for requested work, without automatically executing or changing the plan. |
-| [cellxgene-browser](cellxgene-browser/SKILL.md) | Set up and launch CELLxGENE Annotate for single-cell H5AD data, locally or over SSH. |
 | [consensus-mcp](consensus-mcp/SKILL.md) | Search academic literature and retrieve full-text excerpts through Consensus MCP or its API. |
 | [semantic-scholar-literature-search](semantic-scholar-literature-search/SKILL.md) | Search the Semantic Scholar API, enrich records, and export literature tables. |
-| [over-representation-analysis](over-representation-analysis/SKILL.md) | Run unranked-gene pathway ORA with GSEApy and MSigDB, including paired plots. |
 | [plotbook-reference](plotbook-reference/SKILL.md) | Find and adapt scientific figures through Plotbook MCP, or add and edit library entries on request. |
+
+## Omics
+
+Install each skill from its own directory under [`omics/`](omics/), such as
+`omics/cellxgene-browser/`.
+
+| Skill | Purpose |
+| --- | --- |
+| [cellxgene-browser](omics/cellxgene-browser/SKILL.md) | Set up and launch CELLxGENE Annotate for single-cell H5AD data, locally or over SSH. |
+| [over-representation-analysis](omics/over-representation-analysis/SKILL.md) | Run unranked-gene pathway ORA with GSEApy and MSigDB, including paired plots. |
 
 ## Start a project
 
@@ -109,7 +117,7 @@ or [set up cleanup for finished agent worktrees](devfolder/references/worktree-c
 
 - [Consensus search and setup](consensus-mcp/examples/example_prompt.md)
 - [Semantic Scholar literature search](semantic-scholar-literature-search/examples/example_prompt.md)
-- [Pathway over-representation analysis](over-representation-analysis/examples/example_prompt.md)
+- [Pathway over-representation analysis](omics/over-representation-analysis/examples/example_prompt.md)
 
 ## Consult Plotbook
 
