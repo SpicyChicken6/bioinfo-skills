@@ -4,7 +4,9 @@ Portable skills for bioinformatics and research, usable by Codex and Claude Code
 
 | Skill | Purpose |
 | --- | --- |
-| [biofolder](biofolder/SKILL.md) | Organize modality modules and agent/manual task workspaces; initialize Pixi and Git, curate Quarto project wikis, and upload manual results. |
+| [biofolder](biofolder/SKILL.md) | Organize modules and task workspaces, initialize Pixi and Git, maintain workflow plans and previews, and upload manual results. |
+| [research-diagrams](research-diagrams/SKILL.md) | Draw project dependency graphs, methods flowcharts and data flow maps for reports, papers and slides. |
+| [project-wiki](project-wiki/SKILL.md) | Create and update offline Quarto research reports or check which findings need review. |
 | [devfolder](devfolder/SKILL.md) | Start software projects with Pixi, a lightweight monorepo, UI design guidance, and a visual development plan. Set up branch-only agent files and worktree cleanup when needed. |
 | [research-flow](research-flow/SKILL.md) | Read workflow YAML as context for requested work, without automatically executing or changing the plan. |
 | [cellxgene-browser](cellxgene-browser/SKILL.md) | Set up and launch CELLxGENE Annotate for single-cell H5AD data, locally or over SSH. |
@@ -40,12 +42,6 @@ pixi run add-task enrichment
 
 Modules are unnumbered; tasks receive the next number within their module.
 
-For an optional [Quarto project wiki](biofolder/references/project-wiki.md), ask
-Biofolder to “create the project wiki” or “update the wiki.” A single offline
-HTML report combines findings, figures, interactive tables and a numbered left
-contents panel with task statuses. Run `pixi run wiki-check` after setup to see
-what changed. Rendering and publishing are separate.
-
 Upload manual results with the [result sync command](biofolder/references/sync-results.md):
 
 ```bash
@@ -61,15 +57,33 @@ preserving paths from `modules/` onward. Agent outputs are excluded, and files
 already on the cloud drive are never deleted. Any configured rclone remote can
 be used, including Box, OneDrive, and Google Drive.
 
-To read that plan:
+## Read the plan, draw a diagram or update the wiki
+
+Install each skill as its own directory. For the full Biofolder workflow,
+keep `biofolder`, `research-flow`, `research-diagrams` and `project-wiki` side
+by side. The [project instructions](biofolder/assets/AGENTS.md) point agents
+to the appropriate skill when needed.
 
 ```text
 Use research-flow to explain which tasks the multimodal integration depends on.
 Read docs/workflow.yaml.
+
+Use research-diagrams to draw the integration dependencies as a standalone SVG.
+
+Use project-wiki to check whether the results report is current without editing it.
 ```
 
 For the visual editor, see the [Research Flow installation guide](https://github.com/SpicyChicken6/research-flow/blob/main/docs/install.md)
 and [releases](https://github.com/SpicyChicken6/research-flow/releases).
+
+Biofolder keeps the automatic workflow preview current after plan edits.
+[Research Diagrams](research-diagrams/SKILL.md) creates separate figures.
+[Project Wiki](project-wiki/SKILL.md) can use it for custom illustrations
+and keeps its built-in workflow chart linked to the plan.
+
+Existing wikis retain `docs/report/`, `scripts/biofolder-wiki/` and the
+`pixi run wiki-check` and `pixi run wiki-render` commands. Rendering produces
+an offline HTML report. Publishing requires a separate request.
 
 ## Start a development project
 

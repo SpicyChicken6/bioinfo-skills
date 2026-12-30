@@ -33,17 +33,17 @@ before work. Follow the user's scope and existing project conventions.
 - Keep implementation details, alternative approaches, and troubleshooting
   out of the overview unless needed to understand the work. Expand when asked.
 
-## Project wiki (when enabled)
+## Diagrams and project wiki
 
-- Update the Quarto report in `docs/report/` only on request. Read its README
-  first. Check for changes and inspect any deployment hooks before rendering.
-- Use the project's local-only render command. Keep the workflow and methods
-  records authoritative. Show accepted evidence beside findings, linking each
-  to its task, run and data version. Update the overview, map sections to task
-  IDs for the left contents panel, and record dated changes and open caveats.
-- Never rerun analyses, edit generated HTML, or publish during a wiki update.
-  Verify figures, tables and references, then link the validated HTML. Report
-  failures and identify any previous render as stale.
+Load the relevant installed skill or follow its linked instructions.
+
+- Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
+  for workflow charts and methods diagrams in docs, figures and reports.
+  Keep these separate from the automatic Research Flow preview.
+- Use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
+  to create, check or update the Quarto report in `docs/report/` on request.
+  Read existing report instructions first. Checks are read-only. Updates
+  render locally without rerunning analyses, editing the plan or publishing.
 
 ## Structure and ownership
 
@@ -160,12 +160,9 @@ before work. Follow the user's scope and existing project conventions.
 - Keep the canonical plan in `docs/workflow.yaml` and task methods in
   `agent/docs/methods.md`. An optional `agent/docs/workflow.md` can describe
   orchestration and link to the methods record.
-- Use [Diagram Design](https://github.com/cathrynlavery/diagram-design/tree/main/skills/diagram-design)
-  (`diagram-design`) by default for workflow charts in docs, methods and reports.
-  Follow the [chart guide](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/biofolder/references/workflow-yaml.md#workflow-charts).
-  Verify prerequisite arrows against `depends_on` and analysis steps against
-  recorded methods. Keep the chart separate from the generated preview.
-- Reading the plan does not authorize executing tasks or editing the plan.
+- Use [research-flow](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-flow/SKILL.md)
+  to interpret dependencies, recorded progress and artifacts.
+  Reading the plan does not authorize executing tasks or editing the plan.
   Change only requested fields and preserve unrelated content and layout.
 - After creating or updating the YAML, run Research Flow through the project
   Pixi environment to regenerate `docs/workflow-preview.html`, a self-contained,

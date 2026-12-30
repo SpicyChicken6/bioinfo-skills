@@ -1,0 +1,3 @@
+interface:
+  display_name: "Project Wiki"
+  short_description: "Create, update and check Quarto research reports"

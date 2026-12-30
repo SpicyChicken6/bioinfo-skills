@@ -5,6 +5,10 @@ reorder the corresponding include lines in `index.qmd`, and use the project
 commands below. Paths in every section start at `docs/report/`. Keep the title
 from `docs/workflow.yaml` or set `title` and `subtitle` in `_quarto.yml`.
 
+Use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
+for report work. For a freshness check alone, stop after step 1 and report
+any changes or errors without editing files or rendering.
+
 ## Requested updates
 
 1. From the project root run `pixi run wiki-check`. Review the changes and read
@@ -74,12 +78,10 @@ to a dependent task. Select a task to jump to its table row. The chart uses the
 same names and statuses as the table and starts collapsed above 12 tasks.
 Check the links and the direction of the arrows after changes to the workflow.
 
-Use [Diagram Design](https://github.com/cathrynlavery/diagram-design/tree/main/skills/diagram-design)
-(`diagram-design`) for authored workflow charts. Keep the linked workflow block.
-Use an offline SVG with alt text and a caption near the relevant methods or
-finding. Check arrows against `depends_on` for task dependencies and against
-the methods record for analysis steps. Distinguish plans from completed work
-and check that the figure remains readable in the rendered offline report.
+For a custom figure, use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md).
+Place an offline SVG with alt text and a caption near the relevant methods
+or finding. Verify readability in the rendered report and keep the linked
+workflow block intact.
 
 For a mind map, put a short question and a Markdown list inside a `.mind-map`
 block. Give each branch a descriptive link to a section, figure or table in
@@ -186,4 +188,5 @@ notes for downstream warnings. It checks local file inputs relative to `docs/`.
 Uncited raw or large inputs and outputs use size and modification time.
 External sources, unlinked run folders, prose and scientific validity require
 manual review. A changed source prompts review, never automatic replacement.
-If a check fails, fix the relevant source and retry. Treat older HTML as stale.
+If a check fails, treat older HTML as stale. During a requested update, fix
+the relevant report source and retry.

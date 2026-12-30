@@ -44,28 +44,9 @@ for this repository or the user's study.
 
 ## Workflow charts
 
-Use the installed `diagram-design` skill for workflow charts. Load its SKILL.md
-and the relevant type guide. If unavailable, read the [upstream templates](https://github.com/cathrynlavery/diagram-design/tree/main/skills/diagram-design/assets)
-when accessible. Otherwise use the existing Research Flow figure and disclose
-the fallback. Honor an explicitly requested format.
-
-- For a project chart, read the validated YAML. Use a dependency graph with
-  stable task IDs, short titles and text status. Draw each prerequisite toward
-  the task that lists it in `depends_on`. Use `parent_id` only for grouping.
-  Label a partial view and show dependencies crossing its boundary.
-- For a task, use its methods record and accepted outputs. Choose a process
-  chart for ordered steps, a flowchart for real decisions with labeled exits,
-  or a data flow map for inputs and outputs. Distinguish planned work from
-  executed steps. Do not infer execution from a plan.
-- Produce a self-contained SVG for a report or static figure. For a dense
-  interactive map, adapt `assets/template-explore.html` with inline assets,
-  local fonts, keyboard controls and reset. Keep identifiers safe for the
-  intended audience. Use a distinct filename such as `docs/workflow-chart.svg`.
-  Preserve custom files and never overwrite a generated preview.
-- Compare task IDs, status, edge direction and branch labels with the source.
-  Check readability at the target width, clipping and any controls offline.
-  Link the chart and its source. Refresh affected charts after authorized
-  source changes. Chart requests alone do not authorize plan edits or analysis.
+Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
+for custom charts, including refreshing existing figures affected by plan edits.
+The automatic preview below remains separate.
 
 ## Regenerate the preview
 
@@ -128,9 +109,8 @@ the existing file. Do not add a marker to bypass the check. The app manages
 `workflow.html` with its own ownership marker, so do not write direct renderer
 output there.
 
-For the optional native Research Flow SVG or a fallback when Diagram Design
-is unavailable, add the following inside the Python block to generate
-`docs/workflow-preview.svg` from the same validated document:
+For the optional native Research Flow SVG, add the following inside the Python
+block to generate `docs/workflow-preview.svg` from the same validated document.
 
 ```python
 from research_flow.workflow_plot import render_workflow_svg
@@ -139,7 +119,7 @@ write_preview(
 )
 ```
 
-Refresh any supplied figure after later YAML edits too. Verify the files were
+Refresh any supplied preview SVG after later YAML edits too. Verify the files were
 generated successfully, inspect the preview when a viewer is available, and link
 the HTML (and any figure) in the response. Users can open the HTML directly in a
 browser without Research Flow running; an already-open preview needs reloading.

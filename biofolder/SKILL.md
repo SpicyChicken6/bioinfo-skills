@@ -1,6 +1,6 @@
 ---
 name: biofolder
-description: Initialize and maintain bioinformatics projects with root READMEs for project background and research questions, concise module/task READMEs, modality modules, agent/manual workspaces, Git, Pixi, optional Quarto project wikis, and manual-result cloud uploads. Use when starting a project, documenting its purpose or tasks, placing analysis files, reorganizing work, creating or updating a project wiki or results report, drawing project workflows or analysis flowcharts, checking report freshness, or setting up result sync.
+description: Initialize and maintain bioinformatics projects. Use for project layout, module and task READMEs, agent and manual workspaces, Git and Pixi setup, workflow plans and automatic previews, reorganizing analysis files, or syncing manual results.
 ---
 
 # Biofolder
@@ -61,24 +61,19 @@ migrate existing project files; apply those changes only within the requested sc
    preserving unrelated work. Report checks, unresolved choices, and incomplete
    setup. Initialization does not include scientific analyses or publication.
 
-## Workflow charts
+## Related skills
 
-Use [Diagram Design](https://github.com/cathrynlavery/diagram-design/tree/main/skills/diagram-design)
-(`diagram-design`) by default for new or revised workflow charts in project docs,
-task methods and Quarto reports. Follow the [chart guide](references/workflow-yaml.md#workflow-charts)
-to choose a view, check dependencies and deliver an offline figure. Keep the
-automatic Research Flow preview and the report's linked workflow block intact.
+Load the matching installed skill only when needed. If absent, follow the
+linked instructions and use the resources from that skill's own directory.
 
-## Project wiki (optional)
-
-Offer a wiki during project setup. Create or update it only on request. For
-“update the report”, “update the wiki” or a freshness check, follow the
-[wiki guide](references/project-wiki.md). Read the project's report instructions
-first, especially any automatic publish hooks. Check for changes, then organize
-requested findings by research question with figures, tables, exact runs and
-caveats. Map sections to task IDs for status in the left contents panel.
-A check is read-only. A wiki update authorizes a local render only. Never rerun
-analyses, change the plan or publish as a side effect.
+- Use [research-flow](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-flow/SKILL.md)
+  to interpret a plan's recorded status, dependencies and artifacts.
+- Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
+  to draw or revise workflow charts and methods diagrams. Biofolder handles
+  automatic Research Flow previews separately.
+- Offer a wiki during setup. Use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
+  only for requested Quarto wiki or results report work. Freshness checks are
+  read-only. Updates render locally without running analyses or publishing.
 
 ## Analysis methods
 
