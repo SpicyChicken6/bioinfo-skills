@@ -50,7 +50,7 @@ async function fixture(t) {
   }
   publish();
   const api = {
-    head: async () => String(revision).padStart(40, '0'),
+    head: t.mock.fn(async () => String(revision).padStart(40, '0')),
     tree: async () => entries,
     async blob(sha) { const entry = all.get(sha); gets.push(entry.path); return entry.bytes; },
   };
@@ -75,8 +75,28 @@ async function fixture(t) {
   }
   const edit = (changes, expectedUpdatedAt = updatedAt) => call('update_figure', { id, changes, expectedUpdatedAt });
   const save = ({ previewId }, failure) => call('apply_change', { previewId }, failure);
-  return { call, gets, publish, root, cacheDir, edit, save };
+  return { call, gets, publish, root, cacheDir, edit, save, head: api.head };
 }
+
+test('MCP checks GitHub on first use, manual refresh and save even in a long session', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const { call, head, publish, edit, save } = await fixture(t);
+  assert.equal(head.mock.callCount(), 0);
+  const first = await call('search_figures');
+  assert.equal(head.mock.callCount(), 1);
+  publish({ 'library/assets/sample/plot.R': '# revised' });
+  t.mock.timers.tick(86_400_000);
+  assert.equal((await call('get_code', { id })).text, code);
+  assert.equal(head.mock.callCount(), 1);
+  const refreshed = await call('sync_catalog');
+  assert.notEqual(refreshed.sync.revision, first.sync.revision);
+  assert.equal(head.mock.callCount(), 2);
+  assert.equal((await call('get_code', { id })).text, '# revised');
+  const proposal = await edit({ title: 'Local' });
+  assert.equal(head.mock.callCount(), 2);
+  await save(proposal);
+  assert.equal(head.mock.callCount(), 3);
+});
 
 test('MCP requests only selected content and reuses identical blobs across revisions and tools', async t => {
   const { call, gets, publish } = await fixture(t);

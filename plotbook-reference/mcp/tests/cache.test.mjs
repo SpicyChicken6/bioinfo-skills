@@ -30,22 +30,21 @@ async function fixture(t) {
   return { root, cacheDir, api, calls, blobs, catalog, metadata, script, file, cache: createCache(cacheDir, api) };
 }
 
-test('first search fetches only the catalog and automatic refresh waits five minutes', async t => {
-  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
-  const { cache, api, calls, catalog, script } = await fixture(t);
+test('each session checks once and reuses verified downloads across sessions', async t => {
+  const { cache, cacheDir, api, calls, catalog, script } = await fixture(t);
   const [first] = await Promise.all([cache.snapshot(), cache.snapshot()]);
   assert.deepEqual(calls, { heads: 1, trees: 1, downloads: [catalog.sha] });
   api.revision = '2'.repeat(40);
-  t.mock.timers.tick(299_999);
-  assert.equal((await cache.snapshot()).sync.revision, first.sync.revision);
-  t.mock.timers.tick(1);
-  const next = await cache.snapshot();
+  const other = createCache(cacheDir, api);
+  const next = await other.snapshot();
   assert.equal(next.sync.revision, api.revision);
-  await cache.snapshot(true);
+  assert.equal((await cache.snapshot()).sync.revision, first.sync.revision);
+  assert.deepEqual(calls, { heads: 2, trees: 2, downloads: [catalog.sha] });
+  assert.equal((await cache.snapshot(true)).sync.revision, api.revision);
   assert.deepEqual(calls, { heads: 3, trees: 2, downloads: [catalog.sha] });
   const entry = next.files.get(script.path);
   await Promise.all([cache.read(entry, 32), cache.read(entry, 32)]);
-  await cache.read(entry, 32);
+  await other.read(entry, 32);
   assert.deepEqual(calls.downloads, [catalog.sha, script.sha]);
 });
 
@@ -77,14 +76,20 @@ test('bad downloads are discarded and corrupt local objects are fetched again', 
 });
 
 test('offline restarts use verified cached files and report stale results and misses', async t => {
-  const { cache, cacheDir, script, metadata } = await fixture(t);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const { cache, cacheDir, script, metadata, api } = await fixture(t);
   const first = await cache.snapshot();
   const bytes = await cache.read(script, 32);
   const offline = async () => { throw new Error('offline'); };
-  const restarted = createCache(cacheDir, { head: offline, blob: offline });
+  const connection = { head: offline, blob: offline };
+  const restarted = createCache(cacheDir, connection);
   assert.deepEqual((await restarted.snapshot()).sync, { ...first.sync, stale: true });
   assert.deepEqual(await restarted.read(script, 32), bytes);
   await assert.rejects(restarted.read(metadata, 32), /not cached/);
+  Object.assign(connection, api);
+  t.mock.timers.tick(24 * 60 * 60 * 1000);
+  assert.equal((await restarted.snapshot()).sync.stale, true);
+  assert.equal((await restarted.snapshot(true)).sync.stale, false);
 });
 
 test('a damaged index is rebuilt even on an unchanged revision', async t => {

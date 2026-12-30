@@ -6,8 +6,9 @@ description: Search Plotbook for scientific figures, workflows, plotting code an
 # Plotbook reference
 
 Use the connected `plotbook` MCP tools. In GitHub mode, the server syncs the
-private catalog automatically and caches requested files locally. Start with
-a search or a known ID. Use `sync_catalog` only for an immediate refresh.
+private catalog on first use in each MCP session and caches requested files
+locally. Start with a search or a known ID. Use `sync_catalog` to pick up
+new changes during a session. The server rechecks before saving edits.
 Disclose stale results or upstream changes to a local edit. See the
 [MCP guide](references/mcp.md) for setup, local libraries, tools and edits.
 Use the [Git helper](references/git-fallback.md) only for an existing or

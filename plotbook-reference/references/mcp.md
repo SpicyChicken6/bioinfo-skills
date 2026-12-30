@@ -28,16 +28,17 @@ the client to launch Node with the absolute path to `mcp/server.mjs` and
 
 ### Sync and caching
 
-- The first tool call checks the private repository's main branch and loads
-  its catalog and file index. Later calls recheck after five minutes. Use
-  `sync_catalog` for an immediate check. Each call reads one revision.
+- The first tool call in each MCP server process checks the private
+  repository's main branch and loads its catalog and file index. Reads
+  keep using that revision until a manual `sync_catalog` or the check
+  before `apply_change`. There are no timed catalog checks.
 - A search needs no figure files. A figure lookup loads its own metadata
   and optionally an image. Scripts, datasets, inspiration and review files
   download when requested. Unchanged files are reused across commits and
   sessions. A code edit preview reads the previous script for comparison.
 - Results report `sync.revision`, `sync.checkedAt` and `sync.stale`. If a
-  refresh fails, disclose that cached results may be outdated. The server
-  retries on the next request after 30 seconds. A missing file requires
+  refresh fails, disclose that cached results may be outdated. Use
+  `sync_catalog` to retry after reconnecting. A missing file requires
   GitHub access. Never substitute an older file for a changed one.
 - The private download cache defaults to `~/.cache/plotbook-reference`.
   Override with `--cache-dir` or set `XDG_CACHE_HOME`. Objects are verified

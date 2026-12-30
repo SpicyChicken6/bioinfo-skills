@@ -48,7 +48,7 @@ export function createCache(cacheDir, api = githubApi()) {
   const objects = path.join(cacheDir, 'objects');
   const index = path.join(cacheDir, 'index.json');
   const pending = new Map();
-  let active, refreshing, retryAt = 0;
+  let active, refreshing;
 
   async function download(entry) {
     const file = path.join(objects, entry.sha);
@@ -129,10 +129,11 @@ export function createCache(cacheDir, api = githubApi()) {
   }
 
   async function snapshot(force = false) {
-    if (!force && active && Date.now() < retryAt) return active;
+    // Each MCP server owns a session. Only manual sync and pre-save checks
+    // refresh its catalog after the initial load, even on an offline fallback.
+    if (!force && active) return active;
     refreshing ??= refresh().then(next => {
       active = next;
-      retryAt = Date.now() + (next.sync.stale ? 30_000 : 300_000);
       return next;
     }).finally(() => { refreshing = undefined; });
     return refreshing;
