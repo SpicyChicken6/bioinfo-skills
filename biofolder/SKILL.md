@@ -1,6 +1,6 @@
 ---
 name: biofolder
-description: Initialize, maintain or reorganize bioinformatics projects. Use for module and task folders, methods records, Git setup, Pixi or container environments, workflow plans and previews, and syncing manual results.
+description: Organize bioinformatics projects into modules and tasks, set up reproducible environments, and document methods and workflows.
 ---
 
 # Biofolder
