@@ -4,7 +4,7 @@ Portable skills for bioinformatics and research, usable by Codex and Claude Code
 
 | Skill | Purpose |
 | --- | --- |
-| [biofolder](biofolder/SKILL.md) | Organize tasks, version outputs by run, set up reproducible environments, document methods and sync manual results. |
+| [biofolder](biofolder/SKILL.md) | Organize modules and tasks, set up reproducible environments, document settings and workflows, and generate a project wiki with [project-wiki](project-wiki/SKILL.md). |
 | [research-diagrams](research-diagrams/SKILL.md) | Draw project dependency graphs, methods flowcharts and data flow maps for reports, papers and slides. |
 | [project-wiki](project-wiki/SKILL.md) | Create and update offline Quarto research reports or check which findings need review. |
 | [devfolder](devfolder/SKILL.md) | Start software projects with Pixi, a lightweight monorepo, UI design guidance, and a visual development plan. Set up branch-only agent files and worktree cleanup when needed. |
@@ -32,10 +32,14 @@ Inspect existing files, ask for missing information, and use the default
 Pixi environment. Reference datasets in place and skip analysis for now.
 ```
 
-Start with the [example layout](biofolder/references/project-layout.md),
-[project README](biofolder/assets/project-README.md) and
-[project instructions](biofolder/assets/AGENTS.md). Each task gets a shared
-README and an `agent/` workspace. Users can add `manual/` alongside it when needed.
+Biofolder adapts the [example layout](biofolder/references/project-layout.md)
+and [project README](biofolder/assets/project-README.md), then merges the
+[project instructions](biofolder/assets/AGENTS.md) into the project's `AGENTS.md`.
+Future agents can follow that file without loading Biofolder. Updating the
+skill leaves existing projects unchanged until you request an upgrade.
+
+Each task gets a shared README and an `agent/` workspace. Users can add
+`manual/` alongside it when needed.
 
 [Choose an environment](biofolder/references/pixi-environment.md) for the
 project or individual tools. Pixi is the default for Python, R and JupyterLab.

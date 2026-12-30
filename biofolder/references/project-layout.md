@@ -7,7 +7,7 @@ manifest and lockfile. Omit Pixi files for [container-only projects](pixi-enviro
 ```text
 project/
 ├── README.md                          # Project background and research questions only
-├── AGENTS.md                          # Ownership, Git and environment rules
+├── AGENTS.md                          # Project commands and rules for tasks, reviews and runs
 ├── pixi.toml                          # One project workspace and repeatable tasks
 ├── pixi.lock                          # Committed dependency resolution
 ├── .pixi/                             # Generated environments (Git-ignored)
@@ -100,11 +100,9 @@ project/
 
 ## Plotting preferences
 
-Adapt the [plotting example](../assets/plotting.yaml) into `config/plotting.yaml`
-when the project has shared preferences. Key palettes by metadata field and
-exact group label. Under `plots`, record a project-relative example file or
-Plotbook figure ID and what to reuse for each plot type. Keep analysis
-parameters in the task methods.
+The [plotting example](../assets/plotting.yaml) shows how to reuse group
+colors across plots and reference a volcano plot in `config/plotting.yaml`.
+See [data and settings](../assets/AGENTS.md#data-and-settings) for the fields.
 
 ## Task and module documentation
 
@@ -112,19 +110,11 @@ The [scaffold commands](scaffold-commands.md) create the task README, `agent/`
 subdirectories and [methods record](../assets/task-methods.md) linked from
 **Plan**. Existing tasks keep their contents and numbers.
 
-Create `agent/docs/decisions.md` only when a task needs a record of a significant
-choice, its alternatives and trade-offs. For example, a decision about a
-threshold used only in quality control belongs with that task.
-
-If several tasks share a procedure or decision, create only the relevant file
-under the module's `docs/`. For example, two tasks that use the same sample
-matching procedure can link to `modules/transcriptomics/docs/methods.md`.
-Each task keeps its own inputs, settings, deviations and run summaries.
-
-For a major task or module decision, use the [decision template](../assets/decisions.md).
-Obtain explicit human approval before applying the proposal and record the
-outcome in the same file. A human can approve directly in conversation or
-in an existing review. Keep human-written `review.md` intact.
+For example, a major threshold choice specific to quality control belongs in
+that task's `agent/docs/decisions.md`. Two tasks that share a sample matching
+procedure can link to `modules/transcriptomics/docs/methods.md`. See the
+[decision template](../assets/decisions.md) and
+[human approval rules](../assets/AGENTS.md#methods-and-decisions).
 
 ## Analysis runs
 
@@ -135,14 +125,10 @@ Numbering starts at `run-001` independently for each task. The helper skips
 past the highest ID in these folders and any run-specific code, data or
 legacy `agent/results/` folders. It never fills gaps.
 
-Reserve a new ID for changed inputs, parameters or methods, or when rerunning
-a completed analysis. Resume an unchanged, incomplete attempt with its
-existing ID. Leave earlier results and unversioned files in place.
-
-Keep common code and inputs shared. Use matching run folders under `agent/code/`,
-`agent/data/interim/` or `agent/data/processed/` only when needed. Append all
-run summaries to the task's single `agent/docs/methods.md`. Link accepted
-artifacts by exact path in the task README.
+In the example, quality control has two runs and differential expression
+has one. Each task keeps one methods record across its runs. See the
+[run rules](../assets/AGENTS.md#analysis-runs) for resuming work, versioning
+outputs and recording results.
 
 ## Human work
 

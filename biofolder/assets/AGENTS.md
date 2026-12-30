@@ -1,99 +1,102 @@
 # Project instructions
 
-Before starting work, read the project README and the relevant module and task
-READMEs. Follow the user's scope and existing project conventions.
+Read the project README and the relevant module and task READMEs. Check
+staged, unstaged and untracked changes before editing. Follow the user's
+scope and local conventions. Keep updates concise.
 
-## Communication and documentation
+## Modules and tasks
 
-- Keep responses and overviews concise. Raise decisions when user input is
-  needed or the choice materially changes the analysis.
+Use `modules/<module>/tasks/<NN-task>/`. Give each modality or major
+component an unnumbered module. Preserve existing names and task numbers.
+
+Run these commands from the project root. Choose one column per operation.
+
+| Operation | Pixi | Direct Python |
+| --- | --- | --- |
+| Add a module | `pixi run --locked add-module <module>` | `python3 scripts/biofolder.py module <module>` |
+| Add a task | `pixi run --locked add-task <module> <name>` | `python3 scripts/biofolder.py task <module> <name>` |
+| Reserve a run | `pixi run --locked add-run <module> <task>` | `python3 scripts/biofolder.py run <module> <task>` |
+| Preview manual results | `pixi run --locked sync-results --remote <name> --destination <folder>` | `python3 scripts/biofolder.py sync-results --remote <name> --destination <folder>` |
+
+- Supply an unnumbered name for a new task. The helper assigns the next
+  number, starting at `01` and skipping past gaps. Use the existing folder
+  name, including its number, to reserve a run.
+- Start a task with a shared `README.md` and an `agent/` workspace. Check older
+  helpers for automatic `manual/` creation. If needed, scaffold the task by
+  hand. Users can add `manual/` alongside `agent/`. Read it for context and
+  change it only on request.
 - Limit the root `README.md` to project background and research questions.
-- Module READMEs use **Description**, optional **Requirements** and **Tasks**
-  with links to task READMEs. Link shared configuration where it applies.
-- Task READMEs use **Description**, **Plan** and **Output**. State the purpose,
-  main steps and expected deliverables. Link accepted artifacts and preserve
-  human notes. Workspace ownership does not establish validation.
+  In each module README, write a **Description**, list applicable
+  **Requirements** and link each task README under **Tasks**. Add the link
+  after creating a task. The helper links only the tasks directory.
+- In the task README, state the purpose under **Description**, steps under
+  **Plan** and expected deliverables under **Output**. Preserve human notes.
+  Link accepted artifacts by exact path under **Output**. Workspace ownership
+  and run order alone do not establish acceptance.
+
+## Data and settings
+
+- Reference shared inputs in place. Record sources, versions, locations and
+  access notes in the project or module `data/README.md`. Preserve raw inputs.
+  Link upstream artifacts to their producing tasks, runs and methods.
+- Keep task work under `agent/`. Use `code/` and `tests/` for implementation,
+  `data/interim/` for intermediates, `data/processed/` for analysis-ready
+  datasets and `tables/` for findings.
+- Reuse project settings in `config/` and module settings in
+  `modules/<module>/config/`. Record agreed plotting preferences in
+  `config/plotting.yaml`. Key `palettes` by metadata field and exact group
+  label. Use `plots` only for shared plot types, with optional `color_by`,
+  `style`, project-relative `example_file` or `plotbook_id`.
+- When retiring work, document original paths, reasons and replacements in
+  `.archive/YYYY-MM-DD_description/README.md`. Remove active dependencies on
+  archived files and verify affected references.
 
 ## Methods and decisions
 
-- Maintain `agent/docs/methods.md` for each task. Create it if missing when
-  working on a task and link it from **Plan**. Record inputs, upstream processing,
-  ordered steps, methods, commands and validation. Link code and outputs.
-  For each analysis and figure, identify the input version and scale. Record
-  filtering, missing-value handling, normalization and transformations as
-  applicable, including parameters, formulas, reference factors, axes, groups,
-  resulting scale and observed checks. Mark unknown and planned steps explicitly.
-- Keep routine explanations in the methods record. Create a task's
-  `agent/docs/decisions.md` only for major choices that affect its design,
-  execution or interpretation. Link decisions from the relevant methods.
-- Create `modules/<module>/docs/` only for material shared by multiple tasks.
-  Use `methods.md` for common procedures and `decisions.md` for shared choices.
-  Create each file only when needed and link it from the module README and
-  affected task methods. Keep task-specific settings, deviations and run
-  summaries in each task's own methods record.
-- Review the task and module decision records before dependent work. For
-  each major decision, record the proposal, rationale, alternatives and
-  trade-offs as **Pending human review**. Ask for explicit human approval
-  before applying it. Continue work that does not depend on the decision.
-- Record the human response, date and source in `decisions.md`. An explicit
-  user instruction or existing human approval covering the same choice is
-  sufficient. Never self-approve or infer approval from silence. Reopen
-  materially changed proposals for review.
+- Before resuming or starting dependent work, read any `agent/docs/review.md`
+  for the relevant tasks, including upstream tasks. Leave human reviews to
+  the user unless asked to edit them.
+- Maintain one `agent/docs/methods.md` per task and link it from **Plan**.
+  Add a missing record or link when working on an older task. Distinguish
+  upstream processing, planned work, executed steps and unknowns.
+- Record inputs, steps in order, settings, rationale, commands, code, outputs
+  and validation. Identify input versions and scales for each analysis and
+  figure. Describe filtering, missing values, normalization and transformations
+  where relevant, including parameters, formulas, reference factors, axes,
+  groups, resulting scale and observed checks.
+- Keep routine rationale in methods. Use `agent/docs/decisions.md` only for
+  major choices affecting design, execution or interpretation. Link it from
+  the task's methods.
+- For procedures or decisions shared by several tasks, create only the needed
+  `methods.md` or `decisions.md` under `modules/<module>/docs/`. Link it from
+  the module README and affected task methods. Keep task settings, deviations
+  and run summaries with each task.
+- Check task and module decisions before acting. Record each new major
+  proposal, scope, rationale, alternatives and trade-offs as **Pending human
+  review**. Obtain explicit human approval before applying it. Continue
+  independent work while waiting.
+- Record the outcome, date and source in the same decision file. A direct
+  user instruction or existing human approval covering the choice suffices.
+  Never self-approve or infer approval from silence. Preserve earlier reviews
+  and reopen materially changed proposals.
 
 ## Analysis runs
 
-- Before each new analysis attempt on an existing task, reserve a run with
-  `pixi run --locked add-run <module> <task>` or
-  `python3 scripts/biofolder.py run <module> <task>` from the project root.
-  The command reserves output directories. A run ID does not imply approval.
-- Use a new ID when inputs, parameters or methods change or when rerunning
-  a completed analysis. Resume an unchanged, incomplete attempt under its
-  existing ID. Planning, inspection and report edits using existing results
-  need no reservation.
-- Use the assigned `run-NNN` under `agent/figures/`, `agent/tables/`,
-  `agent/logs/` and `agent/docs/runs/` for optional reports. Keep earlier
-  results intact. Link accepted files in **Output** by their exact run paths.
-- Update methods when inputs or procedures change. Before responding after
-  each run, even a partial or failed one, append a dated summary with run ID,
-  command, revision, environment and input versions, outcomes, output links,
-  checks, caveats and follow-ups. Preserve earlier entries and unresolved
-  caveats. Cite evidence for resolutions and link the record in the response.
-
-## Diagrams and project wiki
-
-Load the relevant installed skill or follow its linked instructions.
-
-- Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
-  for workflow charts and methods diagrams in docs, figures and reports.
-- Use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
-  to create, check or update the Quarto report in `docs/report/` on request.
-  Read existing report instructions first. Checks are read-only. Updates
-  render locally without rerunning analyses or publishing.
-
-## Structure and ownership
-
-- Use `modules/<module>/tasks/<NN-task>/` with unnumbered modules and stable
-  task numbers. Preserve existing names. New tasks contain a shared `README.md`
-  and only the `agent/` workspace.
-- In Pixi, run `pixi run --locked add-module <module>` or `pixi run --locked add-task <module> <task>`.
-  Without Pixi, run `python3 scripts/biofolder.py module <module>` or
-  `python3 scripts/biofolder.py task <module> <task>` from the project root.
-- Put agent work under `agent/` in `code/`, `tests/`, `data/interim/`,
-  `data/processed/`, `figures/`, `tables/`, `docs/` and `logs/`.
-- Users can add a sibling `manual/` for their work. Read it for context if
-  present. Create or change it only on explicit request.
-- Before resuming work or starting a dependent task, read any human review
-  in `agent/docs/review.md`. Leave its creation and editing to the user
-  unless asked.
-- Keep shared data at project or module level and task derivatives in the
-  producing workspace. Reference one authoritative copy. Preserve raw inputs.
-  Use `interim/` for intermediate datasets, `processed/` for analysis-ready data
-  and `tables/` for findings. Document provenance for retired work in root
-  `.archive/` and remove active dependencies on it.
-- For requested uploads, preview with `pixi run --locked sync-results` or
-  `python3 scripts/biofolder.py sync-results` plus `--remote <name> --destination <folder>`.
-  Add `--upload` to copy only existing `manual/results/`, `manual/figures/`
-  and `manual/tables/`. Skip tasks without manual outputs.
+- New tasks start with no runs. Reserve a run once per new attempt, including
+  changed inputs, parameters or methods and repeats of completed analyses.
+  Each call allocates a new task-specific ID starting at `run-001`. A
+  reservation creates folders only and grants no approval.
+- Resume an unchanged, incomplete attempt under its existing ID. Planning,
+  inspection and reporting on existing results need no reservation.
+- Use the ID printed under `agent/docs/runs/run-NNN/` for optional reports
+  and matching `run-NNN/` folders in `agent/figures/`, `agent/tables/` and
+  `agent/logs/`. Version code and derived data by run only when needed.
+  Preserve earlier results.
+- After each attempt, including partial or failed runs, append a dated entry
+  to the task's methods with the ID, command, revision, environment and input
+  versions, outcomes, output links, checks, caveats and follow-ups. Keep
+  earlier entries and unresolved caveats. Cite evidence for resolutions and
+  link the record in the response.
 
 ## Analysis and execution
 
@@ -101,65 +104,86 @@ Load the relevant installed skill or follow its linked instructions.
   installed package version, assay, inputs and study design. Adapt settings
   to the data and question. Reuse verified upstream steps and produce relevant
   standard results and diagnostics within scope before adding labeled extensions.
-  In `agent/docs/methods.md`, cite the workflow and package version. Explain
-  material deviations or the need for an alternative if guidance is unavailable
-  or unsuitable.
-- Follow `config/plotting.yaml` when present.
-- Use [plotbook-reference](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/plotbook-reference/SKILL.md)
-  for figure examples and code when useful. Follow project plotting conventions.
-- Keep analysis scripts and notebooks in `agent/code/`. Run them in the chosen
-  environment with a matching kernel. Keep cells runnable in order, save key
-  outputs and extract complex or reusable logic into scripts.
-- Use Jupyter MCP only on request. If unavailable, report the limitation and
-  use scripts or executed notebooks as appropriate.
+  Cite the workflow and package version in methods. Explain material deviations
+  or why an alternative was needed.
+- Run scripts and notebooks in the chosen environment with a matching kernel.
+  Keep cells runnable in order, save key outputs and extract complex or
+  reusable logic into scripts.
+- Set up or use Jupyter MCP and collaboration only on request. Verify the
+  connection, shared editing and execution. Report limitations and use
+  scripts or executed notebooks when needed.
 - On Slurm, run kernels in compute-node allocations. Request suitable memory
   and walltime and reuse compatible sessions. Use Slurm for substantial
   unattended jobs and Nextflow for multi-step or parallel workflows.
   Standalone scripts can use `sbatch` directly.
 - Reuse cluster profiles, record run details and verify saved results without
-  automatically resubmitting jobs. Save expensive intermediates and preserve Nextflow caches
-  and work directories while resume is needed.
-- Consult [Nextflow Agent Skills](https://github.com/nextflow-io/agent-skills)
-  when needed. Its launch-workflow skill targets Seqera Platform. Use the
-  Slurm executor for direct cluster runs.
+  automatically resubmitting jobs. Save expensive intermediates and preserve
+  Nextflow caches and work directories while resume is needed.
+- For direct cluster runs, use the Slurm executor. The launch-workflow skill
+  in [Nextflow Agent Skills](https://github.com/nextflow-io/agent-skills)
+  targets Seqera Platform.
 
 ## Environments
 
 - Respect existing environments and site policy. Default to one shared Pixi
-  workspace with Python, R, JupyterLab and kernels. A container can cover
-  one tool or the whole project.
+  workspace with Python, R, JupyterLab and kernels. A container can cover one
+  tool or the whole project. Verify tools, packages and data access on the
+  target platform.
 - Use `config/environment.yaml` only for runtime settings missing from existing
-  configuration, such as a container image pin, mounts or resource limits.
-- For containers on shared servers, prefer Singularity or Apptainer. Reuse
-  a trusted SIF or convert a Docker/OCI image pinned by digest. Record the
-  source image, SIF checksum, runtime version and command for each run.
-  Keep inputs read-only and outputs writable by the user. Verify the tool and
-  paths on the target platform. Exclude images, caches and credentials from Git.
-- For Pixi, reuse `pixi.toml` or a Pixi-enabled `pyproject.toml`. Track the
-  manifest and `pixi.lock`, run with the lock enforced and ignore `.pixi/`.
-  Preserve constraints and prefer managed dependencies. Reserve named
-  environments for incompatible tools. Review package provenance and hook
-  contents before allowing post-link scripts for a single command. Respect
-  execution policy denials. Follow the
-  [environment guide](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/biofolder/references/pixi-environment.md)
-  for package fallbacks.
-- Verify packages and required data in their selected runtimes.
-  Set up Jupyter MCP and collaboration only on request. Verify the connection,
-  shared editing and execution. Report incomplete setup.
+  configuration, such as image pins, mounts or resource limits.
+- On shared servers prefer Singularity or Apptainer. Reuse a trusted SIF or
+  set `IMAGE` to a Docker/OCI image pinned by digest and pull it once with
+  `singularity pull tool.sif "docker://$IMAGE"` or the equivalent `apptainer pull`.
+  Use Docker directly only where permitted.
+  Mount only required paths. Keep inputs read-only and outputs writable by
+  the user. Record the image source, SIF SHA-256 when applicable, runtime
+  version and command for each run.
+- Reuse `pixi.toml` or a Pixi-enabled `pyproject.toml`. Track the manifest and
+  `pixi.lock`, enforce the lock and ignore `.pixi/`. Preserve constraints and
+  prefer managed packages. Reserve named environments for incompatible tools.
+- If Pixi cannot provide a package, consider a pinned image. For a required
+  native install, use the Pixi runtime with an ignored project-local library.
+  Preserve managed packages and record pinned sources, dependencies and
+  reproduction commands separately from `pixi.lock`.
+- Review package provenance and hook contents before allowing post-link
+  scripts for a single command. Respect execution policy denials.
+
+## Sync manual results
+
+Preview with a configured rclone remote. The command covers all modules
+regardless of working directory. Add `--module <module>` for one module.
+Only on request, repeat the preview command with `--upload` to copy existing
+`manual/results/`, `manual/figures/` and `manual/tables/`. Skip tasks without
+manual results. Never substitute agent outputs.
+
+## Figures and project wiki
+
+Use the relevant installed skill or its linked instructions when needed.
+
+- Follow project plotting preferences. Use [plotbook-reference](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/plotbook-reference/SKILL.md)
+  for figure examples and code.
+- Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
+  for workflow charts and methods diagrams.
+- On request, use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
+  to generate, check or update a Quarto wiki from existing findings. Read
+  local report instructions first. Use `docs/report/` for a new wiki.
+  If the bundled toolkit lacks a compatible project plan, follow existing
+  report conventions or agree on a format with the user. Leave plans intact.
+  Checks are read-only. Render locally without rerunning analyses or publishing.
 
 ## Git
 
-- Use Git throughout the project. At session start, review staged, unstaged, and
-  untracked changes before editing.
-- Checkpoint reviewed, in-scope changes observed unchanged for at least 24 hours.
-  If age is unknown, keep a lightweight local first-observation record; update it
-  when content changes. Reuse existing records rather than guessing age from file
-  timestamps or the latest commit.
+- Use Git throughout the project. Checkpoint reviewed, in-scope changes
+  observed unchanged for at least 24 hours. If age is unknown, keep a local
+  first-observation record and update it when content changes. Reuse existing
+  records. File timestamps and the latest commit alone cannot establish age.
 - Commit coherent completed agent work at session end without waiting a day.
   These local commits are authorized unless the user requests otherwise.
-- Preserve unrelated human changes and staged selections. Defer checkpoints that
-  would disturb them or interfere with an ongoing Git operation. A checkpoint
-  preserves work; it does not certify results. Push only when authorized.
-- Track source, docs, configuration, environment definitions, and selected small
-  artifacts. Exclude raw/private/large datasets, secrets, environments, and caches
-  according to project policy. Report commits and anything left uncommitted.
+- Preserve unrelated human changes and staged selections. Defer checkpoints
+  that would disturb them or interfere with ongoing Git operations. A
+  checkpoint preserves work without certifying results. Push only when
+  authorized.
+- Track source, docs, configuration, environment definitions and selected
+  small artifacts. Exclude raw, private or large datasets, credentials,
+  environments, container images and caches according to project policy.
+  Report commits and anything left uncommitted.

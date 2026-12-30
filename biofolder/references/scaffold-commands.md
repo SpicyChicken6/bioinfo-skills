@@ -3,13 +3,9 @@
 Copy [the helper](../assets/biofolder.py) to `<project>/scripts/biofolder.py`.
 It finds the project root from that location and uses only the Python 3
 standard library for scaffolding. [Result sync](sync-results.md) also needs
-rclone. During initialization, set up all four commands. Existing projects
-keep their own helper. To enable `add-run`, update that copy and add the
-Pixi task below if using Pixi. Preserve project customizations.
-
-Check existing copies of the helper when adding tasks. If a legacy helper
-creates `manual/` automatically, update its task creation logic or create the
-new task by hand. Leave existing workspaces intact.
+rclone. Set up all four commands during initialization. For upgrades, merge
+the helper changes and any missing Pixi tasks. Check that the project copy
+supports `run` and leaves `manual/` out of new tasks.
 
 ## Pixi
 
@@ -65,32 +61,21 @@ The command prints the new `agent/docs/runs/run-NNN` path and creates matching
 directories under `agent/figures/`, `agent/tables/` and `agent/logs/`. Each
 contains a `.gitkeep`. The command reserves space only. It leaves the README,
 methods, decisions, reviews, existing results and human work untouched.
-See [analysis runs](project-layout.md#analysis-runs) for numbering and resuming.
+See [run numbering](project-layout.md#analysis-runs) and the
+[rules for resuming work](../assets/AGENTS.md#analysis-runs).
 
 ## Module and task defaults
 
-- Modules are unnumbered. A new module contains `tasks/` and a README with
-  **Description**, **Requirements** and **Tasks**. Omit **Requirements**
-  when none apply.
 - Task creation adds a missing module. Inside a module, supply the task name
-  alone. The next number is one above the highest existing number in the
-  module, starting at `01`. Never fill gaps.
+  alone. The helper assigns the next number above the highest existing one.
 - Quote names with spaces. New names become lowercase and hyphenated. Existing
   module names match exactly first, then by unique normalized name. Use the
   full name for ambiguous matches or legacy numbered modules.
-- Each new task gets a shared README with **Description**, **Plan** and
-  **Output**, plus the [standard `agent/` folders](project-layout.md). **Plan**
-  links to `agent/docs/methods.md` from the [methods template](../assets/task-methods.md).
-  Empty directories contain `.gitkeep`. When creating tasks by hand, include
-  the same methods record and link.
-- New tasks start with no [analysis runs](project-layout.md#analysis-runs).
-  Create `agent/docs/decisions.md` and shared module docs only as needed
-  under the [project rules](../assets/AGENTS.md#methods-and-decisions).
-- Users can create `manual/` alongside `agent/` when they need it. Only add
-  the requested subfolders, such as `manual/figures/`, on explicit request.
-- Module and task commands print the path and leave existing tasks untouched.
-  After adding a task, link its README under **Tasks** in the module README.
-  The helper only links the tasks directory.
+- The helper creates the task README, [`agent/` folders](project-layout.md)
+  and linked [methods record](../assets/task-methods.md). Empty directories
+  contain `.gitkeep`. Both commands print the path and preserve existing tasks.
+- Follow the [project instructions](../assets/AGENTS.md#modules-and-tasks)
+  to complete the READMEs and link the task from its module.
 
 Verify project, module and task invocations in a temporary project. Repeating
 `add-task` preserves the task. Repeating `add-run` gives it a new run ID.
