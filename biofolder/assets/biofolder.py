@@ -64,10 +64,24 @@ with their parameters and place in the processing sequence.
 - Official workflow reference (URL or local documentation path) and package
   version, material deviations and rationale, and which outputs are standard
   results versus additional analyses.
-- Methods, comparisons, model settings/covariates, and statistical thresholds
-  or multiple-testing correction where applicable.
-- Exact input artifact or object/layer and data scale used by each analysis.
-- Inputs used for figures; include additional plot-specific processing above.
+- Method, settings, exact input artifact or object layer and data scale for
+  each analysis and figure. Include plot-specific processing above.
+
+### Statistical reporting
+
+For each statistical analysis, record what ran and link to the output.
+Omit inapplicable items and flag missing details as unknown.
+
+- **Design and replication** — Define the independent unit and report `n` per
+  group. Distinguish biological replicates, technical replicates, repeated
+  measures and subsamples, such as cells from the same donor.
+- **Tests and models** — State the groups or contrast, test or model, pairing,
+  sidedness, covariates, assumptions and checks performed.
+- **Significance and multiple testing** — Record the significance threshold,
+  family of tests and correction method. Distinguish raw and adjusted p-values.
+- **Estimates and uncertainty** — Report effect sizes with units or scale,
+  intervals and confidence levels where available. Define what plotted
+  points, error bars and significance symbols represent.
 
 ## Reproduction and outputs
 

@@ -2,7 +2,8 @@
 
 Read the project README and the relevant module and task READMEs. Check
 staged, unstaged and untracked changes before editing. Follow the user's
-scope and local conventions. Keep updates concise.
+scope and local conventions. Keep updates concise. When a skill below
+applies, use the installed copy or consult its linked instructions.
 
 ## Modules and tasks
 
@@ -64,6 +65,11 @@ Run these commands from the project root. Choose one column per operation.
   figure. Describe filtering, missing values, normalization and transformations
   where relevant, including parameters, formulas, reference factors, axes,
   groups, resulting scale and observed checks.
+- Use [nature-statistics](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-statistics/SKILL.md)
+  when drafting, summarizing or reviewing statistical methods, results and
+  figure legends. Check what `n` counts, replication, tests, assumptions,
+  corrections, effect sizes and uncertainty against the code and outputs.
+  Flag missing details. Run new analyses only when requested.
 - Keep routine rationale in methods. Use `agent/docs/decisions.md` only for
   major choices affecting design, execution or interpretation. Link it from
   the task's methods.
@@ -156,11 +162,25 @@ Only on request, repeat the preview command with `--upload` to copy existing
 `manual/results/`, `manual/figures/` and `manual/tables/`. Skip tasks without
 manual results. Never substitute agent outputs.
 
+## Research and writing
+
+Choose the relevant [Nature Skills](https://github.com/Yuan1z0825/nature-skills)
+for the task. Follow project conventions and target journal requirements.
+Keep claims within the evidence.
+
+- Find literature with [nature-academic-search](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-academic-search/SKILL.md)
+  and examine a paper's reasoning and evidence with [nature-paper-xray](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-paper-xray/SKILL.md).
+- Draft manuscript sections with [nature-writing](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-writing/SKILL.md)
+  and refine existing prose with [nature-polishing](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-polishing/SKILL.md).
+- Check references with [nature-ref-verifier](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-ref-verifier/SKILL.md)
+  and use [nature-reviewer](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-reviewer/SKILL.md)
+  for simulated peer review. Keep simulated feedback separate from human reviews.
+
 ## Figures and project wiki
 
-Use the relevant installed skill or its linked instructions when needed.
-
-- Follow project plotting preferences. Use [plotbook-reference](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/plotbook-reference/SKILL.md)
+- Use [nature-figure](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-figure/SKILL.md)
+  to create or review publication figures. Follow project plotting preferences
+  and use [plotbook-reference](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/plotbook-reference/SKILL.md)
   for figure examples and code.
 - Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
   for workflow charts and methods diagrams.
