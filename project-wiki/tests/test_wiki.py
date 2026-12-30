@@ -35,7 +35,8 @@ class WikiTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name).resolve()
         self.root = self.base / "test project"
-        self.report = self.root / "docs/report"
+        self.report = self.root / "docs/wiki"
+        self.legacy = self.root / "docs/report"
         self.report.parent.mkdir(parents=True)
         self.plan = self.report.parent / "workflow.yaml"
         self.plan.write_text(
@@ -95,6 +96,112 @@ class WikiTests(unittest.TestCase):
         self.cli("init")
         self.assertEqual(self.files(), before)
         self.assertFalse(self.trace.exists())
+
+    def test_project_diagram_precedes_task_map_and_is_tracked(self):
+        self.cli("init")
+        section = self.report / "sections/03-workflow.qmd"
+        chart = self.report / "figures/project-workflow.svg"
+        chart.parent.mkdir(exist_ok=True)
+        chart.write_text('<svg xmlns="http://www.w3.org/2000/svg"><title>Review</title></svg>')
+        block = "{{< workflow >}}"
+        diagram = ('![Study workflow](figures/project-workflow.svg)'
+                   '{#fig-project-workflow fig-alt="Review precedes analysis."}')
+        section.write_text(section.read_text().replace(block, diagram + "\n\n" + block))
+        self.cli("render")
+        trace = json.loads(self.trace.read_text())
+        self.assertEqual(trace["figures"], [chart.read_text()])
+        source = trace["source"]
+        self.assertLess(source.index("#fig-project-workflow"), source.index('id="task-qc"'))
+        self.assertIn("No tracked source changes", self.cli("check").stdout)
+        chart.write_text(chart.read_text().replace("Review", "Review complete"))
+        before = self.files()
+        self.assertIn("project-workflow.svg", self.cli("check").stdout)
+        self.assertEqual(before, self.files())
+
+    def test_appendix_preserves_cited_versions_and_excludes_uncited_logs(self):
+        self.add_results()
+        section = self.report / "sections/95-software.qmd"
+        log = self.table.parents[2] / "logs/run-003/versions.log"
+        log.parent.mkdir(parents=True)
+        log.write_text("PRIVATE HOST NAME\n")
+        source = section.read_text().splitlines()
+        tables = iter((
+            ["| Tool A | 1.10 | RNA | QC | run-001 |",
+             "| Tool A | 1.9 | RNA | QC | run-003 |"],
+            ["| Annotation | Not recorded | RNA | QC | run-003 |"],
+        ))
+        content = []
+        for line in source:
+            content.append(line)
+            if line.startswith("| :---"):
+                content.extend(next(tables))
+        section.write_text("\n".join(content).replace(
+            "No execution environment recorded.", "Pixi in run-001. Apptainer in run-003."))
+        self.cli("render")
+        staged = json.loads(self.trace.read_text())["source"]
+        self.assertLess(staged.index("{#sec-changelog}"), staged.index("{#sec-software}"))
+        appendix = staged[staged.index("{#sec-software}"):]
+        for value in ("1.10 | RNA | QC | run-001", "1.9 | RNA | QC | run-003",
+                      "Apptainer in run-003", "Annotation | Not recorded"):
+            self.assertIn(value, appendix)
+        self.assertNotIn("PRIVATE HOST NAME", staged)
+        self.assertIn("No tracked source changes", self.cli("check").stdout)
+        section.write_text(section.read_text().replace("1.10 | RNA", "1.10.1 | RNA"))
+        self.assertIn("95-software.qmd", self.cli("check").stdout)
+
+    def test_new_wiki_preserves_unrelated_legacy_directory(self):
+        self.legacy.mkdir()
+        (self.legacy / "README.md").write_text("# Other reports\n")
+        (self.legacy / "index.qmd").write_text("# A separate report\n")
+        (self.legacy / "_quarto.yml").write_text("project: {type: website}\n")
+        (self.legacy / "sections").mkdir()
+        before = self.files()
+        self.cli("init")
+        self.assertTrue((self.report / "index.qmd").is_file())
+        self.assertEqual({k: v for k, v in self.files().items()
+                          if not k.is_relative_to("docs/wiki")}, before)
+
+    def test_legacy_wiki_stays_in_place_for_all_commands(self):
+        self.add_results()
+        self.report.rename(self.legacy)
+        (self.legacy / "README.md").write_text("# Customized lab report\n")
+        before = self.files()
+        self.cli("init")
+        self.assertFalse(self.report.exists())
+        self.assertEqual(self.files(), before)
+        self.report.mkdir()
+        self.cli("check")
+        self.assertEqual(self.files(), before)
+        notes = self.report / "notes.md"
+        notes.write_text("Unrelated notes")
+        self.cli("render")
+        self.assertTrue((self.legacy / ".wiki-state.json").is_file())
+        self.assertIn("No tracked source changes", self.cli("check").stdout)
+        self.cli("publish", *self.uploader)
+        self.assertEqual(self.published.read_bytes(), (self.legacy / "report.html").read_bytes())
+        self.assertEqual(list(self.report.iterdir()), [notes])
+        self.assertEqual(notes.read_text(), "Unrelated notes")
+
+    def test_two_wikis_require_resolution_before_any_action(self):
+        self.cli("init")
+        shutil.copytree(self.report, self.legacy)
+        before = self.files()
+        for command in ("init", "check", "render", "publish"):
+            with self.subTest(command=command):
+                result = self.cli(command, success=False)
+                self.assertIn("both docs/wiki/ and docs/report/", result.stderr)
+                self.assertEqual(self.files(), before)
+        self.assertFalse(self.trace.exists())
+
+    def test_refuse_symlinked_wiki_directories(self):
+        outside = self.base / "unrelated"
+        outside.mkdir()
+        for path in (self.report, self.legacy):
+            with self.subTest(path=path):
+                path.symlink_to(outside, target_is_directory=True)
+                self.assertIn("symlinked", self.cli("init", success=False).stderr)
+                self.assertEqual(list(outside.iterdir()), [])
+                path.unlink()
 
     def test_foreign_reports_are_preserved(self):
         self.report.mkdir()

@@ -1,0 +1,47 @@
+# Software and environments {#sec-software}
+
+<!-- Refresh from the cited runs. Use Not recorded for unknown versions.
+     Keep versions as text. Link run IDs to the appropriate methods record. -->
+
+## Software versions {#sec-software-versions}
+
+:::: {.wiki-table .wiki-records data-search="software"}
+::: {.wiki-table-scroll tabindex="0" role="region" aria-label="Software versions by run"}
+
+| Tool | Version | Module | Task | Run |
+| :--- | :------ | :----- | :--- | :-- |
+
+:::
+
+[No software versions recorded.]{.wiki-table-note}
+::::
+
+## Execution environments {#sec-environments}
+
+<details>
+<summary>Runtimes, platforms and revisions</summary>
+
+<!-- Replace the line below with a short entry for each distinct environment.
+     Name the module, task and runs. Give recorded Python/R, OS, architecture,
+     code revision, Pixi environment and lock revision or container runtime,
+     pinned image and checksum. Link to shareable evidence as needed. -->
+
+No execution environment recorded.
+
+</details>
+
+## Reference resources {#sec-reference-resources}
+
+<!-- Include relevant genome builds, annotation releases, databases,
+     gene sets and reference datasets. Link approved accessions. -->
+
+:::: {.wiki-table .wiki-records data-search="references"}
+::: {.wiki-table-scroll tabindex="0" role="region" aria-label="Reference resources by run"}
+
+| Resource | Version or ID | Module | Task | Run |
+| :------- | :------------ | :----- | :--- | :-- |
+
+:::
+
+[No reference resources recorded.]{.wiki-table-note}
+::::

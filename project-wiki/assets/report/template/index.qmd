@@ -17,3 +17,5 @@ No numbered figures or tables yet.
 :::
 
 {{< include sections/90-changelog.qmd >}}
+
+{{< include sections/95-software.qmd >}}

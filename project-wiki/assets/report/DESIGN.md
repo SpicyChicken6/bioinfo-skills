@@ -29,6 +29,19 @@ accessible. Align numeric columns to the right. Wide tables scroll within their
 own region. Stack figure panels on phones. Use the evidence index for navigation
 and native disclosures for secondary details. Keep key limitations in view.
 
+End with **Software and environments**. Keep tool versions and reference
+releases searchable in two plain tables with module, task and run context.
+Preserve version strings as text. On phones, place module and task under
+the name and version, with the run link alongside both lines. Group long
+runtime identifiers and checksums in a native disclosure between the tables.
+Wrap long identifiers and expand the disclosure for print.
+
+Open Workflow with one project diagram. Include its heading in the SVG.
+Use Avenir Next Demi Bold for the title with Source Sans Pro Semibold as
+fallback. Place dark semibold and lighter regular context labels on one line
+with space between them. Start the detailed task map collapsed when the
+overview is present. Keep the task table visible.
+
 Use arrowheads for task dependencies and plain curves for related ideas.
 Keep task names and statuses legible at body size. Draw the workflow from left
 to right where it fits and top to bottom on narrow screens. Keep the complete

@@ -33,6 +33,18 @@ def _children(path):
     return path.iterdir() if not path.is_symlink() and path.is_dir() else ()
 
 
+def _provenance_record(name):
+    """Allow only relative links to recorded versions, never whole environments."""
+    path = Path(name.casefold())
+    if path.is_absolute() or any(c in name for c in ":*?[]\\"):
+        return False
+    if re.search(r"(?:^|[./_-])(?:caches?|credentials?|passwords?|secrets?|tokens?)(?:[./_-]|$)", str(path)):
+        return False
+    path = Path(os.path.normpath(path))
+    return (path.name in {"pixi.lock", "environment.yaml", "environment.yml", "readme.md"}
+            or ("logs" in path.parts and path.suffix in {".log", ".txt", ".out"}))
+
+
 def _digest(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
 
@@ -70,10 +82,10 @@ def snapshot(report: Path, workflow: dict) -> dict:
         try:
             path = local_path(root, base / name)
             # Workflow inputs may be prose, including long descriptions.
-            if not path or (kind == "input" and not path.is_file()):
+            if not path or (kind in {"input", "provenance"} and not path.is_file()):
                 return
         except OSError as error:
-            if kind == "input" and error.errno == errno.ENAMETOOLONG:
+            if kind in {"input", "provenance"} and error.errno == errno.ENAMETOOLONG:
                 return
             raise
         kinds, ids = files.setdefault(path, (set(), set()))
@@ -102,7 +114,13 @@ def snapshot(report: Path, workflow: dict) -> dict:
         if path.suffix != ".qmd":
             continue
         text = read(path)
-        for match in [*LINK.findall(text), *TABLE.findall(text)]:
+        links = LINK.findall(text)
+        if path.name == "95-software.qmd":
+            for match in links:
+                name = unquote("".join(match).split("#", 1)[0])
+                if _provenance_record(name):
+                    track(report, name, "provenance")
+        for match in [*links, *TABLE.findall(text)]:
             name = "".join(match)
             if Path(name).suffix.lower() in (".png", ".svg", ".csv", ".tsv"):
                 track(report, name, "cited evidence")

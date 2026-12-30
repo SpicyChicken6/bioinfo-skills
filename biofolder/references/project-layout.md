@@ -26,11 +26,12 @@ project/
 │   ├── interim/                       # Shared intermediate datasets
 │   └── processed/                     # Shared analysis-ready datasets
 ├── docs/
-│   └── report/                        # Optional Quarto wiki, created on request
+│   └── wiki/                          # Optional Quarto wiki, created on request
 │       ├── README.md                  # Local update and render instructions
 │       ├── _quarto.yml
 │       ├── index.qmd                  # Section order
 │       ├── sections/                  # Findings by research question
+│       │   └── 95-software.qmd        # Software, environments and reference resources
 │       └── report.html                # Generated offline HTML, Git-ignored
 ├── modules/
 │   ├── transcriptomics/
@@ -56,7 +57,9 @@ project/
 │   │       │       │   └── processed/
 │   │       │       ├── figures/
 │   │       │       │   ├── run-001/
+│   │       │       │   │   └── workflow.svg  # Chart of the recorded steps
 │   │       │       │   └── run-002/
+│   │       │       │       └── workflow.svg
 │   │       │       ├── tables/
 │   │       │       │   ├── run-001/
 │   │       │       │   └── run-002/
@@ -133,7 +136,9 @@ past the highest ID in these folders and any run-specific code, data or
 legacy `agent/results/` folders. It never fills gaps.
 
 In the example, quality control has two runs and differential expression
-has one. Each task keeps one methods record across its runs. See the
+has one. Each task keeps one methods record across its runs. When documenting
+a run, embed its workflow chart using a path relative to `agent/docs/methods.md`,
+such as `../figures/run-001/workflow.svg`. See the
 [run rules](../assets/AGENTS.md#analysis-runs) for resuming work, versioning
 outputs and recording results.
 

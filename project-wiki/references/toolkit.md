@@ -26,8 +26,10 @@ wiki-check = "python -B scripts/biofolder-wiki/wiki.py check"
 wiki-render = "python -B scripts/biofolder-wiki/wiki.py render"
 ```
 
-Run `pixi run wiki-init`. It scaffolds `docs/report/` and preserves existing
-reports. Follow `docs/report/README.md`, copied from the
+Run `pixi run wiki-init`. It scaffolds `docs/wiki/` and preserves existing
+wikis in `docs/report/`. Keep a single active wiki. If both locations contain
+wikis, confirm which one to keep before moving any files.
+Follow the active wiki's `README.md`, copied from the
 [authoring guide](../assets/report/template/README.md).
 Without Pixi, run the Python commands above directly with the project
 interpreter. Track the helpers, sources, config and report ignore file. Keep HTML,

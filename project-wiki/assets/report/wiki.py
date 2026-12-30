@@ -29,12 +29,38 @@ IMAGE = re.compile(r"(!\[[^\]\n]*\]\()(<[^>\n]+>|[^)\s]+)(\))")
 STATUS = {"todo": "To do", "in_progress": "In progress", "done": "Done", "blocked": "Blocked"}
 
 
+def is_wiki(folder):
+    """Recognize bundled wikis even if their author guide has been customized."""
+    readme = folder / "README.md"
+    if not readme.is_symlink() and readme.is_file():
+        with readme.open("rb") as stream:
+            if stream.readline(128).startswith(b"# Biofolder project wiki"):
+                return True
+    # A generic Quarto project can also have index.qmd, _quarto.yml and sections/.
+    sections = folder / "sections"
+    if sections.is_symlink():
+        return False
+    return any(not marker.is_symlink() and marker.is_file()
+               for marker in (folder / STATE, sections / "03-workflow.qmd"))
+
+
+def wiki_directory(root):
+    """Use an existing wiki in place. New wikis go in docs/wiki/."""
+    preferred, legacy = root / "docs/wiki", root / "docs/report"
+    if any(path.is_symlink() for path in (root / "docs", preferred, legacy)):
+        raise ValueError("Refusing a symlinked wiki directory")
+    if is_wiki(legacy):
+        if is_wiki(preferred):
+            raise ValueError("Found wikis in both docs/wiki/ and docs/report/. "
+                             "Resolve which wiki to keep active before proceeding.")
+        return legacy
+    return preferred
+
+
 def init(report):
     """Scaffold only in an empty destination. Never mix in an existing site's hooks."""
     if report.exists() and any(report.iterdir()):
-        readme = report / "README.md"
-        if (readme.is_file() and not readme.is_symlink() and
-                readme.read_text(encoding="utf-8").startswith("# Biofolder project wiki")):
+        if is_wiki(report):
             print(f"Already initialized. Preserved {report}")
             return
         raise ValueError(f"Existing report at {report}. Follow its own instructions.")
@@ -224,9 +250,7 @@ def main():
     parser.add_argument("command", choices=("init", "check", "render", "publish"))
     parser.add_argument("publisher", nargs="*", help="explicit uploader command after --")
     args = parser.parse_args()
-    report = Path.cwd() / "docs/report"
-    if report.resolve() != report:
-        raise ValueError("Refusing a symlinked report directory")
+    report = wiki_directory(Path.cwd())
     if args.command == "init":
         init(report)
         return

@@ -29,12 +29,13 @@
 
   function enhance(container) {
     const table = container.querySelector("table");
+    if (!table?.tHead?.rows.length || !table.tBodies[0]?.rows.length) return;
     const body = table.tBodies[0];
     const rows = Array.from(body.rows);
-    if (!rows.length) return;
     const heading = table.tHead.rows[0];
     const caption = container.closest("figure")?.querySelector("figcaption");
-    if (caption) table.setAttribute("aria-label", caption.textContent.trim());
+    const label = caption?.textContent.trim() || table.closest(".wiki-table-scroll")?.getAttribute("aria-label");
+    if (label) table.setAttribute("aria-label", label);
     const pageSize = 10;
     let page = 0;
     let matches = rows;
@@ -44,8 +45,9 @@
     search.type = "search";
     search.name = "filter";
     search.autocomplete = "off";
-    search.placeholder = "Search rows…";
-    search.setAttribute("aria-label", "Filter table rows");
+    const topic = container.dataset.search;
+    search.placeholder = topic ? `Search ${topic}…` : "Search rows…";
+    search.setAttribute("aria-label", topic ? `Search ${topic}` : "Filter table rows");
     search.addEventListener("input", () => {
       page = 0;
       refresh();
@@ -75,7 +77,7 @@
       for (const row of rows) row.hidden = !visible.has(row);
       count.textContent = matches.length
         ? `${start + 1}–${start + visible.size} of ${matches.length}`
-        : "No matching rows";
+        : "No matching rows. Try another search.";
       previous.disabled = !page;
       next.disabled = start + pageSize >= matches.length;
       save.disabled = !matches.length;

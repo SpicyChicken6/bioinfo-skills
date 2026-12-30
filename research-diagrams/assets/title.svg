@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="108" viewBox="0 0 520 108"
+     role="img" aria-labelledby="diagram-heading">
+  <title id="diagram-heading">Transcriptomics, run-001. Sample quality control</title>
+  <g font-family="Source Sans Pro, system-ui, sans-serif">
+    <text x="24" y="34" font-size="16" fill="#35435b" font-weight="600">Transcriptomics<tspan dx="14" fill="#667186" font-weight="400">run-001</tspan></text>
+    <text x="24" y="78" fill="#2b3042" font-size="31" font-weight="600"
+          font-family="Avenir Next, Source Sans Pro, system-ui, sans-serif"
+          letter-spacing="-0.03em">Sample quality control</text>
+  </g>
+</svg>

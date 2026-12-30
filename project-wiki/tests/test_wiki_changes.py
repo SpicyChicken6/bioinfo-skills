@@ -16,7 +16,7 @@ class WikiChangesTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve() / "project"
-        self.report = self.root / "docs/report"
+        self.report = self.root / "docs/wiki"
         self.task = self.root / "modules/rna/tasks/01-qc"
         self.methods = self.task / "agent/docs/methods.md"
         for folder in (self.report / "sections", self.methods.parent, self.root / "data/raw"):
@@ -81,6 +81,69 @@ class WikiChangesTests(unittest.TestCase):
         diff = "\n".join(changes(prior, self.current()))
         self.assertIn("input data/raw/data.tsv", diff)
         self.assertIn("integration", diff)
+
+    def test_software_sources_are_opt_in_and_private(self):
+        section = self.report / "sections/95-software.qmd"
+        log = self.task / "agent/logs/run-001/tool versions.log"
+        log.parent.mkdir(parents=True)
+        log.write_text("private package version 1")
+        other = log.with_name("unlinked.log")
+        other.write_text("one")
+        (self.report / "sections/results.qmd").write_text(
+            "[Details](../../modules/rna/tasks/01-qc/agent/logs/run-001/unlinked.log)")
+        section.write_text(
+            "[Log](../../modules/rna/tasks/01-qc/agent/logs/run-001/tool%20versions.log)\n"
+            "[Lock](../../pixi.lock) [Runtime](../../config/environment.yaml)\n"
+            "[Reference](../../data/README.md#reference)")
+        records = [self.root / name for name in ("pixi.lock", "config/environment.yaml", "data/README.md")]
+        for record in records:
+            record.parent.mkdir(exist_ok=True)
+            record.write_text("private initial record")
+        before = self.current()
+        other.write_text("two")
+        self.assertEqual(before, self.current())
+        log.write_text("private package version 2")
+        for record in records:
+            record.write_text("private updated record")
+        after = self.current()
+        diff = "\n".join(changes(before, after))
+        for path in [log, *records]:
+            self.assertIn(f"Changed provenance {path.relative_to(self.root)}", diff)
+        self.assertIn("integration", diff)
+        self.assertNotIn("private", json.dumps([before, after, diff]))
+
+    def test_large_linked_log_uses_metadata_only(self):
+        (self.report / "sections/95-software.qmd").write_text("[Log](../../logs/run.log)")
+        log = self.root / "logs/run.log"
+        log.parent.mkdir()
+        with log.open("wb") as output:
+            output.truncate(17 * 1024 * 1024)
+        original = Path.open
+
+        def checked_open(path, *args, **kwargs):
+            self.assertNotEqual(path, log)
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, "open", checked_open):
+            before = self.current()
+        log.unlink()
+        self.assertIn("Removed provenance logs/run.log", changes(before, self.current()))
+
+    def test_software_sources_skip_unsafe_or_unrelated_paths(self):
+        section = self.report / "sections/95-software.qmd"
+        names = ("cache/pixi.lock", "logs/credentials.log", "secrets/environment.yaml",
+                 ".pixi/pixi.lock", "logs/tool.sif", "notes.txt")
+        for name in names:
+            path = self.root / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("private")
+        (self.root / "config").symlink_to(self.root / "secrets", target_is_directory=True)
+        (self.root / "logs/link.log").symlink_to(self.root / "logs/credentials.log")
+        (self.root / "logs/folder.log").mkdir()
+        section.write_text("[External](https://example.org/logs/tool.log)\n" +
+                           "\n".join(f"[Source](../../{name})" for name in
+                                     (*names, "config/environment.yaml", "logs/link.log", "logs/folder.log")))
+        self.assertNotIn("provenance", json.dumps(self.current()))
 
     def test_external_files_and_globs_are_not_traversed(self):
         outside = self.root.parent / "outside"

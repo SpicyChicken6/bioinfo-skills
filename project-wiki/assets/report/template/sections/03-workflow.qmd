@@ -1,3 +1,6 @@
 # Workflow {#sec-workflow}
 
+<!-- On a content update, add or refresh the project overview here.
+     See README.md under Flowcharts and mind maps. Keep the task block below. -->
+
 {{< workflow >}}

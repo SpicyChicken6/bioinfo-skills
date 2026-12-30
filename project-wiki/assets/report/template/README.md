@@ -2,7 +2,8 @@
 
 The Quarto sources here tell the scientific story. Edit `sections/*.qmd`, add or
 reorder the corresponding include lines in `index.qmd`, and use the project
-commands below. Paths in every section start at `docs/report/`. Keep the title
+commands below. Paths in every section start at the wiki root (`docs/wiki/`
+for new projects or `docs/report/` for older ones). Keep the title
 from `docs/workflow.yaml` or set `title` and `subtitle` in `_quarto.yml`.
 
 Use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
@@ -25,7 +26,8 @@ any changes or errors without editing files or rendering.
    module `data/README.md` when available.
 3. Refresh the overview and status mappings, and record the date and substantive
    changes in `sections/90-changelog.qmd`. Keep previous entries and explain
-   replaced findings. Remove unused starter headings and include lines.
+   replaced findings. Refresh [Software and environments](#software-and-environments)
+   last. Remove unused starter headings and include lines.
 4. Run `pixi run wiki-render`. The wrapper expands the local table and workflow
    shortcodes and runs Quarto in a temporary directory with execution disabled.
    A direct Quarto call skips this preparation. Never hand-edit `report.html`.
@@ -75,13 +77,28 @@ Use it only when supported by project records. It is independent of task state.
 
 ## Flowcharts and mind maps
 
+Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
+for one project overview at the start of `sections/03-workflow.qmd`. Show
+the main inputs, analysis branches, where they meet and the resulting outputs.
+Group tasks into stages. Check their progress against the plan, methods and
+accepted results on each requested update. Label planned or blocked stages
+clearly. Preserve the layout when updating labels or connections.
+
+Save a self-contained `figures/project-workflow.svg` under the wiki root.
+Place it above `{{< workflow >}}` with a caption and alt text. For example,
+
+```markdown
+![Study workflow](figures/project-workflow.svg){#fig-project-workflow fig-alt="Two cohorts have completed quality checks. Joint analysis is planned."}
+```
+
 The `{{< workflow >}}` block shows a task flowchart above the table when
 `docs/workflow.yaml` contains dependencies. Each arrow points from a prerequisite
 to a dependent task. Select a task to jump to its table row. The chart uses the
-same names and statuses as the table and starts collapsed above 12 tasks.
+same names and statuses as the table and starts collapsed when the overview
+is present or there are more than 12 tasks.
 Check the links and the direction of the arrows after changes to the workflow.
 
-For a custom figure, use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md).
+Reuse the cited run's `agent/figures/run-NNN/workflow.svg` when useful.
 Place an offline SVG with alt text and a caption near the relevant methods
 or finding. Verify readability in the rendered report and keep the linked
 workflow block intact.
@@ -181,6 +198,34 @@ Before and after filtering, with matched scales.
 - Use literal paths, without globs or symlinks. Keep YAML metadata in
   `_quarto.yml`. Avoid executable cells, filters, remote resources and hooks.
 
+## Software and environments
+
+Keep `sections/95-software.qmd` last, after the changelog. On each content
+update, review the runs behind the reported results. Use the dated methods,
+version logs, recorded lockfile revisions and image metadata for those runs.
+Never substitute the newest run, current installation or today's lockfile.
+If records conflict, flag the discrepancy. Use **Not recorded** for gaps.
+
+- **Software versions** — Add a Markdown row per tool, exact version, module,
+  task and run. Retain distinct versions and the original spelling, including
+  trailing zeros. Link run IDs to their task methods or approved logs.
+- **Execution environments** — Group runs with the same runtime and platform
+  inside the disclosure. Identify the module, task, run IDs, Python or R,
+  OS, architecture and Git revision. Record the Pixi environment and lockfile
+  revision or the container runtime, OCI digest or SIF source and SHA-256.
+- **Reference resources** — Add a row for each genome build, annotation,
+  database, gene set or reference dataset used. Include the release or
+  accession and link to an approved source when available.
+
+Write rows directly below the divider in each table. Keep the wrappers for
+offline search and sorting. The empty messages disappear when rows are present.
+Omit private paths, hostnames, secrets and full environment dumps. Readers
+should be able to identify a version even without access to linked files.
+
+For an older wiki, add the section and its final include during a requested
+content update. Preserve existing material and adapt the tables to local
+conventions. A check or render alone never edits the appendix.
+
 ## What the check covers
 
 The local baseline records source fingerprints after a successful render.
@@ -189,8 +234,10 @@ reviews, run headings, caveat lines and project sources. Map tasks with a
 `Workflow ID: rna-qc` line in the task README or a README path in workflow
 notes for downstream warnings. It checks local file inputs relative to `docs/`.
 Uncited raw or large inputs and outputs use size and modification time.
-Review dataset access terms, external sources, unlinked run folders, prose
-and scientific validity manually. A changed source prompts review, never
-automatic replacement.
+The appendix also tracks directly linked local `README.md`, `pixi.lock`,
+`environment.yaml` or `environment.yml` files and `.log`, `.txt` or `.out`
+files under `logs/`. Manually review unlinked records and run folders, dataset
+access terms, external sources, prose and scientific validity. A changed
+source prompts review. It does not replace content automatically.
 If a check fails, treat older HTML as stale. During a requested update, fix
 the relevant report source and retry.

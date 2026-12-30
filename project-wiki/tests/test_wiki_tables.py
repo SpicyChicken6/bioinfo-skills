@@ -16,7 +16,7 @@ class WikiTablesTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="wiki tables ")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve() / "project"
-        self.report = self.root / "docs/report"
+        self.report = self.root / "docs/wiki"
         self.report.mkdir(parents=True)
         self.source = self.root / "test results.tsv"
         self.source.write_text(

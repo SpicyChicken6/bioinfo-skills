@@ -132,7 +132,7 @@
     const frame = document.createElement("div");
     frame.className = "flow-frame";
     frame.append(map);
-    details.open = rows.length <= 12;
+    details.open = rows.length <= 12 && !document.getElementById("fig-project-workflow");
     details.append(summary, frame);
     workflow.before(details);
     const points = [...map.querySelectorAll(".flow-stage > *")];

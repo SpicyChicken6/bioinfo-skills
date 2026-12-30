@@ -102,9 +102,11 @@ Use project-wiki to check whether the results report is current without editing 
 For the visual editor, see the [Research Flow installation guide](https://github.com/SpicyChicken6/research-flow/blob/main/docs/install.md)
 and [releases](https://github.com/SpicyChicken6/research-flow/releases).
 
-Existing wikis retain `docs/report/`, `scripts/biofolder-wiki/` and the
-`pixi run wiki-check` and `pixi run wiki-render` commands. Rendering produces
-an offline HTML report. Publishing requires a separate request.
+New wikis render to `docs/wiki/report.html`. Existing wikis in `docs/report/`
+stay in place. Use `pixi run wiki-check` and `pixi run wiki-render` as before.
+The final **Software and environments** section lists tool versions, runtime
+details and reference resources for the runs behind the findings. Publishing
+requires a separate request.
 
 ## Start a development project
 

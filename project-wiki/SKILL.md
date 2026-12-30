@@ -20,7 +20,8 @@ of the bundled commands below. If a render would publish, use a documented
 local-only switch, isolate a nonpublishing build or report the blocker.
 
 - **New wiki** — Follow the [setup guide](references/toolkit.md#enable-the-bundled-wiki)
-  for the bundled offline report in `docs/report/`. Leave existing reports intact.
+  for the bundled offline report in `docs/wiki/`. Preserve existing report
+  locations, including `docs/report/`.
   For a full report, continue with the update steps below.
 - **Freshness check** — Run the project's read-only check (`pixi run wiki-check`
   for the bundled wiki). If unavailable or missing a baseline, compare the
@@ -63,21 +64,25 @@ methods, accepted results and human reviews. Flag missing details.
    Include the cohort, denominator, comparison, effect size and uncertainty
    where known. Distinguish exploratory results and retain unresolved caveats.
    Exclude private identifiers, secrets and unapproved embedded data.
+   Refresh the final [Software and environments](assets/report/template/README.md#software-and-environments)
+   section from the cited runs' methods, logs and recorded environment details.
+   Keep distinct tool versions, runtimes and reference releases tied to each
+   module, task and run. Mark gaps **Not recorded**. Never infer historical
+   versions from today's installation.
 3. Map task-backed sections to workflow IDs in the contents panel. Follow the
    report README for dates, sources and review notes. Keep editorial labels
    independent of task status. Update the overview, synthesis, limitations and
    next steps as warranted. Record substantive changes and superseded findings
    in the dated changelog. Preserve history and leave unchanged section dates intact.
-4. In bundled reports, preserve the automatic workflow block. For an overview
-   of related questions or findings, use the optional linked mind map in the
-   [authoring guide](assets/report/template/README.md#flowcharts-and-mind-maps).
-   For a separately authored workflow figure, use the
-   [`research-diagrams` skill](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md).
-   Place the offline SVG with a caption and alt text near the relevant findings
-   or methods. Avoid duplicating the automatic task map.
+4. Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
+   to draw the [project workflow](assets/report/template/README.md#flowcharts-and-mind-maps).
+   Review it on each update. Refresh changed stages, connections and progress
+   from the plan and run records. Keep the automatic task map below it.
+   For detailed methods, reuse the cited run's `agent/figures/run-NNN/workflow.svg`
+   where helpful. Include captions and descriptive alt text.
 5. Render locally (`pixi run wiki-render` for the bundled wiki). Review logs and
    inspect the offline page. Check table values against sources, figure detail,
    captions, links, contents panel statuses and narrow-screen navigation.
    Confirm the check reports no pending changes. Link the verified HTML
-   (`docs/report/report.html` by default) and note limitations. On failure,
+   (`docs/wiki/report.html` by default) and note limitations. On failure,
    report the problem and identify the previous render as stale.

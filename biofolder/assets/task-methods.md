@@ -76,16 +76,29 @@ the exact outputs and any applicable decision records. Preserve earlier
 entries and unresolved caveats. Cite evidence for resolutions and link this
 record in the final response.
 
+Link to stable details above or to logs and version checks from this run.
+Mark missing versions as unknown. Never infer them from current installations.
+
 ### <YYYY-MM-DD> — <exact run ID>
 
-- **Provenance:** command or notebook, code revision, environment and input
-  versions, and figure-specific data versions. Link stable details above.
-  Mark unavailable values explicitly.
-
-- **Status and outcome:** completed, partial, or failed; what ran, what changed,
-  and the main observed findings.
-- **Outputs and checks:** links to produced artifacts and validation evidence;
-  checks that passed, failed, or were not performed.
-- **Caveats:** warnings, limitations, and unresolved issues, including their
-  effect on interpretation or reuse of the results.
-- **Follow-up:** remaining work or decisions needed, if any.
+- **Workflow** — Use `research-diagrams` to chart the recorded steps.
+  Embed `../figures/run-NNN/workflow.svg` with the actual run ID and
+  descriptive alt text. Mark any failed step or stopping point.
+- **Provenance** — Record the command or notebook, Git revision, input
+  versions and any figure-specific data versions.
+- **Software and environment** — List exact tool, package and runtime versions
+  (including Python or R), OS and architecture. Where applicable, identify the
+  Pixi environment and `pixi.lock` revision, OCI image digest or SIF source
+  and SHA-256 checksum.
+- **Reference resources** — Identify the genome build, annotation release,
+  database and gene set versions, and reference dataset accessions used.
+- **Status and outcome** — Record the run status (completed, partial or
+  failed), what ran, what changed and what you observed.
+- **Agent interpretation** — Explain what the observations suggest about
+  the research question, plausible alternatives and remaining uncertainty.
+  If the run supports no interpretation, say why.
+- **Outputs and checks** — Link artifacts and validation evidence. Identify
+  checks that passed, failed or were skipped.
+- **Caveats** — Explain how warnings, limitations and unresolved issues
+  affect interpretation or reuse.
+- **Follow-up** — List remaining work or decisions, if any.
