@@ -1,6 +1,6 @@
 ---
 name: biofolder
-description: Organize bioinformatics projects into modules and tasks, set up reproducible environments, and document methods and workflows.
+description: Organize bioinformatics projects into modules and tasks, set up reproducible environments, and document methods, workflows, and results.
 ---
 
 # Biofolder
