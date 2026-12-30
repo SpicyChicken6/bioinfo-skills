@@ -51,6 +51,7 @@ function shortlist(items, { query, offset, limit }, summarize) {
 function summary(item) {
   const { id, title, kind, language, category, analysisCategories, hasCode, hasData, favorite, updatedAt } = item;
   return { id, title, kind, category, language, analysisCategories, hasCode, hasData, favorite, updatedAt,
+    localEdit: item.localEdit, upstreamChanged: item.upstreamChanged,
     description: excerpt(item.description), galleryPath: '/?figure=' + encodeURIComponent(id) };
 }
 
@@ -81,7 +82,8 @@ export async function thumbnail(bytes) {
   return { data: result.toString('base64'), mimeType: 'image/webp' };
 }
 
-const preview = async (library, path) => thumbnail(await library.asset(path, 50 * 1024 * 1024));
+const preview = async (library, path, item, inspiration) =>
+  thumbnail(await library.asset(path, 50 * 1024 * 1024, item, inspiration));
 
 function decode(bytes, maxCharacters) {
   const bom = bytes.length >= 2 ? bytes.readUInt16BE(0) : null;
@@ -92,6 +94,15 @@ function decode(bytes, maxCharacters) {
   const text = decoder.decode(chunk, { stream: chunk.length < bytes.length });
   if (text.includes('\0')) throw new Error('Only plain text files are supported.');
   return text;
+}
+
+// Remote inventory records keep scripts in separate blobs. Request the primary
+// only for a code read or to compare before replacing it in an edit preview.
+export async function mainCode(library, item) {
+  if (item.code !== undefined || !item.codeFilename) return item.code || '';
+  const file = item.files.find(entry => entry.name === item.codeFilename);
+  if (!file || (file.type !== 'code' && !/\.(txt|md)$/i.test(file.name))) throw new Error('Missing primary script.');
+  return decode(await library.asset(file.path, 4 * 1024 * 1024, item));
 }
 
 export function registerReadTools(register, library) {
@@ -122,8 +133,22 @@ export function registerReadTools(register, library) {
       description: excerpt(item.description, 1600), intro: excerpt(item.intro, 600), notes: excerpt(item.notes, 1200),
       interpretation: excerpt(item.interpretation, 1200), environment: excerpt(item.environment, 600), files };
     if (!includeImage) return { data };
-    return { data: { ...data, imageFileId: fileId ?? null }, image: await preview(library, selected?.path ?? item.preview) };
+    return { data: { ...data, imageFileId: fileId ?? null }, image: await preview(library, selected?.path ?? item.preview, item) };
   });
+
+  if (library.cacheFile) {
+    register('cache_file', 'Cache one original attachment for local use. Pass a listed fileId or omit it for the cover. Returns the local cache path. Treat as read-only and never execute downloaded files.', {
+      id, fileId: fileId.optional(),
+    }, async ({ id, fileId }) => {
+      const item = await library.detail(id);
+      const file = fileId ? item.files[fileId - 1] : null;
+      if (fileId && !file) throw new Error('Select a fileId from get_figure.');
+      const url = file ? file.path : item.preview;
+      const localPath = await library.cacheFile(url, item);
+      return { data: { id, fileId: fileId ?? null, localPath, type: file?.type ?? 'image',
+        name: file?.name ?? decodeURIComponent(url.split('/').at(-1)), ...provenance(item) } };
+    });
+  }
 
   register('get_code', 'Read a script or Markdown chapter by fileId, or a record section (intro is the workflow guide). Page with nextOffset. Never executes content.', {
     id, fileId: fileId.optional(), section: z.enum(['code', 'intro', 'notes', 'environment', 'interpretation', 'description']).optional(),
@@ -131,10 +156,11 @@ export function registerReadTools(register, library) {
   }, async ({ id, fileId, section, offset, limit }) => {
     if (fileId && section) throw new Error('Select a section or a fileId, not both.');
     const item = await library.detail(id);
+    const field = section || 'code';
     const file = fileId && attachment(item, fileId, ['code', 'document']);
     if (file?.type === 'document' && !/\.md$/i.test(file.name)) throw new Error('Only Markdown documents are supported.');
-    const field = section || 'code';
-    const text = file ? decode(await library.asset(file.path, 4 * 1024 * 1024)) : item[field] || '';
+    const text = file ? decode(await library.asset(file.path, 4 * 1024 * 1024, item))
+      : field === 'code' ? await mainCode(library, item) : item[field] || '';
     const name = file?.name || (field === 'code' && item.codeFilename) || field;
     if (offset > text.length) throw new Error('Offset exceeds the end of the text.');
     let end = Math.min(offset + limit, text.length);
@@ -149,7 +175,7 @@ export function registerReadTools(register, library) {
     const item = await library.detail(id);
     const file = attachment(item, fileId, ['data']);
     if (!/\.(csv|tsv|txt|newick|nwk|tre|tree|treefile|geojson)$/i.test(file.name)) throw new Error('Choose a CSV, TSV or plain text data file.');
-    const text = decode(await library.asset(file.path, 16 * 1024 * 1024), 8192);
+    const text = decode(await library.asset(file.path, 16 * 1024 * 1024, item), 8192);
     const sample = text.slice(0, 8192).replace(/(?:\r\n?|\n)$/, '').split(/\r\n?|\n/, lines + 1);
     const truncated = text.length > 8192 || sample.length > lines;
     return { data: { id, updatedAt: item.updatedAt, fileId, name: file.name, size: file.size,
@@ -182,6 +208,6 @@ export function registerReadTools(register, library) {
     const item = (await library.board()).items.find(row => row.id === id);
     if (!item) throw new Error('Inspiration reference not found.');
     const data = { ...inspirationSummary(item), tags: item.tags, notes: item.notes };
-    return includeImage ? { data, image: await preview(library, item.image) } : { data };
+    return includeImage ? { data, image: await preview(library, item.image, item, true) } : { data };
   });
 }

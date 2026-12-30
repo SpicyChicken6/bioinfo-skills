@@ -1,62 +1,90 @@
 # Plotbook MCP
 
-The [server](../mcp/server.mjs) runs over stdio and shares [storage and
-validation](../mcp/core/) with the Plotbook editor. The server reads a
-separate collection on demand and sends selected
-content directly to the client. It opens no network port, executes no archived
-scripts and performs no Git operations or publication.
+The [server](../mcp/server.mjs) runs locally over stdio and shares its
+[storage and validation](../mcp/core/) with the Plotbook editor. The MCP
+client starts the process. It opens no network port and never runs archived
+scripts, commits changes or publishes the library.
 
-## Connect a library
+## Connect to private GitHub
 
-Use Node.js 22.12+ and npm. Run these commands from the installed
-`plotbook-reference/` folder. Keep private data outside the skill.
+Use Node.js 22.12+, npm and the GitHub CLI (`gh`). Every host needs read
+access to [private Plotbook](https://github.com/SpicyChicken6/plotbook).
+Sign in with `gh auth login` on that host or supply `GH_TOKEN` through
+the client's secret environment. Never put a token in a command or skill.
+Make sure the server can find `gh` on its PATH.
 
-1. Choose an existing Plotbook `library/` containing `catalog.json`,
-   `templates/` and `assets/`. For a new checkout of the private collection,
-   follow the [Git helper's download instructions](git-fallback.md#sync-before-reading)
-   and use the `library/` inside the returned root.
-2. Run the [setup helper](../scripts/setup.mjs) to install locked dependencies
-   and print the Codex registration command. Add `--register` to register
-   the server as `plotbook` directly.
+From the installed skill directory, run the [setup helper](../scripts/setup.mjs).
+It installs locked dependencies. Without `--register` it prints the registration
+command. Add `--write` only for an editing client.
 
-   ```sh
-   node scripts/setup.mjs --library /absolute/path/to/library --register
-   codex mcp get plotbook
-   ```
+```sh
+node scripts/setup.mjs --github --register
+codex mcp get plotbook
+```
 
-3. For a trusted editor, add `--write`. An optional inbox accepts files by
-   plain filename. Use an existing dedicated directory containing only
-   approved uploads. Keep the working library separate from any deployment
-   checkout.
+For another MCP client, run `npm ci --prefix mcp --ignore-scripts` and configure
+the client to launch Node with the absolute path to `mcp/server.mjs` and
+`--github`. Reconnect and check `search_figures` with `collection: "all"`.
 
-   ```sh
-   node scripts/setup.mjs --library /absolute/path/to/library --write --import-dir /absolute/path/to/inbox --register
-   ```
+### Sync and caching
 
-For manual setup, run `npm ci --prefix mcp`. Configure the client to launch
-the absolute Node executable with the absolute path to `mcp/server.mjs`
-and the chosen server flags. When migrating an existing client, point it
-at the skill's server and retain the same library and intended write mode.
-Reconnect and verify that `search_figures` reads the expected collection.
+- The first tool call checks the private repository's main branch and loads
+  its catalog and file index. Later calls recheck after five minutes. Use
+  `sync_catalog` for an immediate check. Each call reads one revision.
+- A search needs no figure files. A figure lookup loads its own metadata
+  and optionally an image. Scripts, datasets, inspiration and review files
+  download when requested. Unchanged files are reused across commits and
+  sessions. A code edit preview reads the previous script for comparison.
+- Results report `sync.revision`, `sync.checkedAt` and `sync.stale`. If a
+  refresh fails, disclose that cached results may be outdated. The server
+  retries on the next request after 30 seconds. A missing file requires
+  GitHub access. Never substitute an older file for a changed one.
+- The private download cache defaults to `~/.cache/plotbook-reference`.
+  Override with `--cache-dir` or set `XDG_CACHE_HOME`. Objects are verified
+  by Git blob ID. They persist until the cache is cleared. To free space,
+  stop the server and clear only this cache. Reconnect online to repopulate it.
+- Local additions and edited records live separately under
+  `~/.local/share/plotbook-reference/edits` by default. Use `--edits-dir`
+  or set `XDG_DATA_HOME`. A local edit takes precedence in search and pins
+  its original attachments. Check `localEdit` and `upstreamChanged` on hits
+  or in a record's `sync` field. Review differences before publishing.
+  Drafts can reference private files by ID. Keep the edits directory backed
+  up and never copy its partial catalog over the full collection.
 
-The server resolves the library in order from `--library`, `DATA_DIR`,
-`$PLOTBOOK_ROOT/library`, `$XDG_DATA_HOME/plotbook/library` and
-`~/.local/share/plotbook/library`. The first two specify the library
-directory itself. Local changes and the hosted gallery can differ. Preserve
-uncommitted edits when refreshing the collection.
+### Work directly with a local library
+
+Pass `--library` to select a local collection with no GitHub traffic.
+This mode reads and writes that directory directly. For an editing client
+an optional dedicated inbox accepts plain filenames in either mode.
+
+```sh
+node scripts/setup.mjs --library /absolute/path/to/library --write --import-dir /absolute/path/to/inbox --register
+```
+
+With no explicit source, `DATA_DIR` or `$PLOTBOOK_ROOT/library` selects a
+local library, in that order. Otherwise the server uses GitHub. To switch
+an existing checkout-based client, replace `--library` and its path with
+`--github`. Retain intentional write and inbox flags. Keep the old checkout
+for unpublished work. Its changes do not transfer automatically.
 
 ## Read references
 
 | Tool | Inputs and results |
 | --- | --- |
+| `sync_catalog` | GitHub only. Refresh now and check the revision, freshness and total records. |
 | `search_figures` | Use `query` and optional `category`, `analysis`, `language`, `hasCode` and `hasData` filters. Choose `collection` of `figures` (default), `workflows` or `all`. Pass `nextOffset` as `offset` to read another page. |
 | `get_figure` | Pass `id` for metadata, attribution, `updatedAt`, a file list and an inline preview. Set `includeImage: false` for text only or choose an image `fileId` for a particular panel. |
 | `get_code` | Pass `id` for the main script. Select a chapter by `fileId` or a `section` such as `intro`, `environment`, `interpretation` or `notes`. Follow `nextOffset` until null for full text. |
+| `cache_file` | GitHub only. Pass `id` and a listed `fileId` for an original file up to 50 MiB, or omit `fileId` for the cover. Use the read-only `localPath` on the server host and `name` for its original extension. Never execute downloaded files. |
 | `get_reuse_guide` | Pass `id` and optional `analysis`. Check `reviewed`, date and adaptation evidence. A missing review gives no assurance of suitability. |
 | `get_example_data` | Pass `id` and a listed data `fileId`. Preview up to 25 plain-text lines or 8,192 characters. |
 | `search_inspiration`, `get_inspiration` | Search the inspiration board by `query` or `kind`. Retrieve a preview, notes and source by `id`. |
 
 ## Save a requested change
+
+In GitHub mode the first save of an upstream record rechecks its version.
+If the record changed or GitHub is unavailable, refresh before retrying.
+Saved edits remain local in both modes.
 
 1. **Preview.** For an edit, use `get_figure` to obtain the current `id` and
    `updatedAt`. Read the full text or list before replacing it. Send only
@@ -88,7 +116,9 @@ uncommitted edits when refreshing the collection.
 
 ## Library layout
 
-The catalog and per-record files live in the selected library. The optional
+A local library uses `catalog.json`, `templates/` and `assets/`. The private
+GitHub library also publishes `metadata/<id>.json` with the file inventory
+and attribution, omitting embedded script fields. The optional
 inspiration board uses `inspiration.json` and `inspiration/` there. A dated
 review belongs in the adjacent `docs/` folder. The latest matching
 `analysis-reuse-review-YYYY-MM-DD.json` supplies reuse records by figure ID.

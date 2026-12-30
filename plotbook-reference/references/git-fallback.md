@@ -1,6 +1,8 @@
 # Plotbook read fallback
 
-When MCP is unavailable for reference work, use the bundled
+The Git helper uses a full checkout. Prefer [MCP](mcp.md) for on-demand
+reads. If MCP is unavailable and the user has or requests a full checkout,
+use the bundled
 [Python helper](../scripts/plotbook.py) with Python 3.10+, Git and access
 to the private [Plotbook repository](https://github.com/SpicyChicken6/plotbook).
 Resolve the script relative to the installed skill. No web app is required.

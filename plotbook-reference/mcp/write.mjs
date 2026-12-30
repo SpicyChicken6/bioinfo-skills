@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { safeFile, validatePatch, validateTemplate } from './core/store.mjs';
-import { thumbnail } from './read.mjs';
+import { thumbnail, mainCode } from './read.mjs';
 
 const editable = {
   title: z.string().max(300),
@@ -76,8 +76,9 @@ export function registerWriteTools(register, library, store, importDir) {
     if (item.updatedAt !== expectedUpdatedAt) throw new Error('This record changed. Read it again before updating.');
     const after = validatePatch(changes);
     const before = Object.fromEntries(Object.keys(after).map(key => [key, item[key] ?? null]));
+    if ('code' in after) before.code = await mainCode(library, item);
     return prepare('update', { id, title: item.title, expectedUpdatedAt, before: summarize(before), after: summarize(after) },
-      () => store.patchTemplate(id, changes, expectedUpdatedAt));
+      library.preparePatch?.(item, changes) ?? (() => store.patchTemplate(id, changes, expectedUpdatedAt)));
   });
 
   register('apply_change', 'Save one reviewed, user-requested preview to this local Plotbook library. No Git commit or publication. Single use, valid for ten minutes in this session.', {
