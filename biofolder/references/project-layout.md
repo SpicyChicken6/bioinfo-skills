@@ -1,25 +1,26 @@
 # Example project layout
 
-This example uses transcriptomics, proteomics, and multimodal integration to show
-the hierarchy. Choose modules and tasks for the actual project; these modalities,
-task names, and deeper directories are suggestions, not a required scaffold.
+This example shows a Pixi project with three modules. Choose modules for the
+study and create only the directories needed. For [container projects](pixi-environment.md#containers),
+document the pinned image and launch command in `docs/environment.md`. Omit
+Pixi files if the project runs entirely in containers.
 
 ```text
 project/
 ├── README.md                          # Project background and research questions only
-├── AGENTS.md                          # Shared folder, ownership, Git, and Pixi rules
+├── AGENTS.md                          # Ownership, Git and environment rules
 ├── pixi.toml                          # One project workspace and repeatable tasks
 ├── pixi.lock                          # Committed dependency resolution
-├── .pixi/                             # Generated environments; Git-ignored
-├── .git/                              # Git metadata; may be a file in a worktree
+├── .pixi/                             # Generated environments (Git-ignored)
+├── .git/                              # Git metadata (a file in a worktree)
 ├── .gitignore
 ├── scripts/
 │   ├── biofolder-wiki/                # Optional local wiki tools and starter files
-│   └── biofolder.py                   # Pixi add-module, add-task, sync-results
-├── config/                            # Shared configuration; no credentials
+│   └── biofolder.py                   # Module, task and result sync commands
+├── config/                            # Shared configuration without credentials
 ├── data/                              # Inputs and datasets shared across modules
 │   ├── README.md                      # Sources, locations, provenance, access notes
-│   ├── raw/                           # Original shared inputs; preserve unchanged
+│   ├── raw/                           # Original shared inputs (read-only)
 │   ├── metadata/                      # Sample sheets and data dictionaries
 │   ├── interim/                       # Shared intermediate datasets
 │   └── processed/                     # Shared analysis-ready datasets
@@ -31,8 +32,8 @@ project/
 │   │   ├── sections/                  # Findings by research question
 │   │   └── report.html                # Generated offline HTML, Git-ignored
 │   ├── workflow.yaml                  # Canonical task list and dependencies (Research Flow)
-│   ├── workflow-preview.html          # Generated offline viewer; refresh after YAML edits
-│   ├── environment.md                 # Optional notes for nonstandard setup
+│   ├── workflow-preview.html          # Offline viewer refreshed after YAML edits
+│   ├── environment.md                 # Image pins, runtime and launch details if needed
 │   ├── methods.md                     # Optional cross-task methods overview
 │   └── decisions.md                   # Decisions that affect multiple tasks
 ├── modules/
@@ -48,20 +49,7 @@ project/
 │   │   └── tasks/
 │   │       ├── 01-quality-control/
 │   │       │   ├── README.md          # Task description, plan, and output
-│   │       │   ├── agent/             # Agent-owned work and its artifacts
-│   │       │   │   ├── code/
-│   │       │   │   ├── tests/
-│   │       │   │   ├── data/
-│   │       │   │   │   ├── interim/
-│   │       │   │   │   └── processed/
-│   │       │   │   ├── figures/
-│   │       │   │   ├── tables/
-│   │       │   │   ├── docs/
-│   │       │   │   │   ├── methods.md  # Task inputs, data processing, analysis, and validation
-│   │       │   │   │   ├── review.md   # Optional human-written review and next-task guidance
-│   │       │   │   │   └── workflow.md # Optional orchestration notes; links to methods.md
-│   │       │   │   └── logs/
-│   │       │   └── manual/            # Human-owned work and its artifacts
+│   │       │   └── agent/             # Agent-owned work and its artifacts
 │   │       │       ├── code/
 │   │       │       ├── tests/
 │   │       │       ├── data/
@@ -70,43 +58,45 @@ project/
 │   │       │       ├── figures/
 │   │       │       ├── tables/
 │   │       │       ├── docs/
-│   │       │       │   └── workflow.md # Optional; scoped to the manual branch
+│   │       │       │   ├── methods.md  # Task inputs, data processing, analysis, and validation
+│   │       │       │   ├── review.md   # Optional human-written review and next-task guidance
+│   │       │       │   └── workflow.md # Optional orchestration notes linking to methods.md
 │   │       │       └── logs/
 │   │       └── 02-differential-expression/
 │   │           ├── README.md
-│   │           ├── agent/             # Add the same internal categories as needed
-│   │           └── manual/
+│   │           └── agent/             # Same structure as above
 │   ├── proteomics/
 │   │   ├── README.md
 │   │   ├── config/
 │   │   ├── data/                      # README.md, raw/, metadata/, interim/, processed/
 │   │   └── tasks/
-│   │       ├── 01-quality-control/    # README.md + agent/ + manual/
-│   │       └── 02-differential-abundance/ # README.md + agent/ + manual/
+│   │       ├── 01-quality-control/    # README.md + agent/
+│   │       └── 02-differential-abundance/ # README.md + agent/
 │   └── multimodal-integration/
 │       ├── README.md
 │       ├── config/
 │       ├── data/                      # Same data categories, only where needed
 │       └── tasks/
-│           ├── 01-sample-alignment/   # README.md + agent/ + manual/
-│           └── 02-joint-analysis/     # README.md + agent/ + manual/
+│           ├── 01-sample-alignment/   # README.md + agent/
+│           └── 02-joint-analysis/     # README.md + agent/
 └── .archive/
     └── YYYY-MM-DD_description/
         └── README.md                  # Retirement reason, original paths, replacements
 ```
 
-The [scaffold commands](scaffold-commands.md) create each new task's shared README,
-both workspaces with the standard subfolders shown above, and
-`agent/docs/methods.md` from the [methods template](../assets/task-methods.md),
-linked from the README's **Plan** section. For manual scaffolding, include the
-methods file and link; add deeper folders as needed. Modules are unnumbered;
-task numbers are stable identifiers, not dependency order.
-The agent fills the methods record after scaffolding and keeps planned steps
-distinct from executed methods. Existing tasks are returned unchanged; when
-working on them, add a missing methods file and **Plan** link, preserving existing
-documentation.
-Human-written `agent/docs/review.md` files remain human-owned within the agent
-workspace; the [simple review template](../assets/task-review.md) is optional.
-The [project rules](../assets/AGENTS.md) define ownership, data placement, Git,
-and Pixi conventions. See the [starter packages](pixi-environment.md) and
-[workflow schema](workflow-yaml.md) when initializing those parts.
+The [scaffold commands](scaffold-commands.md) create the task README, `agent/`
+subdirectories and [methods record](../assets/task-methods.md) linked from
+**Plan**. Existing tasks keep their contents and numbers. Dependencies belong
+in the [workflow plan](workflow-yaml.md).
+
+Users can add `manual/` beside `agent/` when needed. For example, a user who
+wants to keep their own figures can run this from the project root.
+
+```bash
+mkdir -p modules/transcriptomics/tasks/01-quality-control/manual/figures
+```
+
+Agents create this folder only on explicit request. Keep
+[human reviews](../assets/task-review.md) in `agent/docs/review.md` even
+when there is no manual workspace. See the [project rules](../assets/AGENTS.md)
+for ownership and data placement.

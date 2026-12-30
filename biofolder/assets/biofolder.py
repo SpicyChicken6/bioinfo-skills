@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy to <project>/scripts/biofolder.py and register the bundled Pixi tasks."""
+"""Copy to <project>/scripts/biofolder.py and run directly or through Pixi."""
 
 import argparse
 import os
@@ -67,7 +67,7 @@ with their parameters and place in the processing sequence.
 ## Reproduction and outputs
 
 - Code/notebook links, execution commands and working directory, run/version,
-  environment/lockfile reference, and random seeds where applicable.
+  lockfile or pinned image reference, and random seeds where applicable.
 - Output paths, what they contain, and their processing state/units for reuse.
 - Validation criteria and observed results, with links to evidence.
 
@@ -119,12 +119,11 @@ def write_missing(path, text):
 
 
 def project_root():
-    # Pixi supplies this even though named tasks execute from the workspace root.
-    # The fallback also supports running the installed helper directly.
-    root = Path(os.environ.get("PIXI_PROJECT_ROOT") or Path(__file__).resolve().parents[1]).resolve()
-    if not any((root / name).is_file() for name in ("pixi.toml", "pyproject.toml")):
-        raise ValueError("Install this helper as scripts/biofolder.py in a Pixi project first.")
-    return root
+    # The installed location identifies the project even without a Pixi manifest.
+    helper = Path(__file__).absolute()
+    if helper.parts[-2:] != ("scripts", "biofolder.py"):
+        raise ValueError("Install this helper as <project>/scripts/biofolder.py first.")
+    return helper.parents[1].resolve()
 
 
 def module_path(root, name):
@@ -175,7 +174,7 @@ def infer_module(root):
     except ValueError:
         parts = ()
     if not parts:
-        raise ValueError("From the project root use: pixi run add-task <module> <task>. Inside a module, supply just <task>.")
+        raise ValueError("Supply <module> <task> from the project root or just <task> inside a module.")
     return parts[0]
 
 
@@ -203,15 +202,14 @@ def add_task(root, module, name):
         f"# {name}\n\n## Description\n\n## Plan\n\n"
         "See [methods and run summaries](agent/docs/methods.md).\n\n## Output\n",
     )
-    for workspace in ("agent", "manual"):
-        base = directory(task / workspace)
-        for relative in WORKSPACE_DIRS:
-            leaf = base
-            for part in Path(relative).parts:
-                leaf = directory(leaf / part)
-            write_missing(leaf / ".gitkeep", "")
+    agent = directory(task / "agent")
+    for relative in WORKSPACE_DIRS:
+        leaf = agent
+        for part in Path(relative).parts:
+            leaf = directory(leaf / part)
+        write_missing(leaf / ".gitkeep", "")
     write_missing(
-        task / "agent/docs/methods.md",
+        agent / "docs/methods.md",
         TASK_METHODS_TEMPLATE.replace("<task name>", name, 1),
     )
     return task, False
@@ -238,7 +236,7 @@ def sync_results(root, remote, destination, module=None, upload=False):
         selected_module = selected.name
     rclone = shutil.which("rclone")
     if rclone is None:
-        raise ValueError("rclone is not installed; run pixi add rclone and configure a remote with rclone config.")
+        raise ValueError("Install rclone in the active environment and configure a remote with rclone config.")
 
     # Start at the project root to keep module names in the destination layout.
     # Ordered inclusions let rclone prune everything outside these output trees.

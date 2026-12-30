@@ -4,7 +4,7 @@ Portable skills for bioinformatics and research, usable by Codex and Claude Code
 
 | Skill | Purpose |
 | --- | --- |
-| [biofolder](biofolder/SKILL.md) | Organize modules and task workspaces, initialize Pixi and Git, maintain workflow plans and previews, and upload manual results. |
+| [biofolder](biofolder/SKILL.md) | Organize tasks, set up Git and reproducible environments, maintain workflow previews and sync manual results. |
 | [research-diagrams](research-diagrams/SKILL.md) | Draw project dependency graphs, methods flowcharts and data flow maps for reports, papers and slides. |
 | [project-wiki](project-wiki/SKILL.md) | Create and update offline Quarto research reports or check which findings need review. |
 | [devfolder](devfolder/SKILL.md) | Start software projects with Pixi, a lightweight monorepo, UI design guidance, and a visual development plan. Set up branch-only agent files and worktree cleanup when needed. |
@@ -29,35 +29,38 @@ Install each skill from its own directory under [`omics/`](omics/), such as
 Use biofolder to initialize this project for bulk RNA-seq, proteomics, and
 clinical metadata. Our goal is to identify disease-associated pathways.
 Inspect existing files, ask for missing information, and use the default
-Pixi environment. Reference datasets in place; do not run analyses yet.
+Pixi environment. Reference datasets in place and skip analysis for now.
 ```
 
-Biofolder includes a [project README template](biofolder/assets/project-README.md)
-for project background and research questions, a
-[full example tree](biofolder/references/project-layout.md),
-[project instruction template](biofolder/assets/AGENTS.md), and
-[starter environment](biofolder/references/pixi-environment.md) with Python, R,
-and Research Flow. The project plan lives at `docs/workflow.yaml`.
+Start with the [example layout](biofolder/references/project-layout.md),
+[project README](biofolder/assets/project-README.md) and
+[project instructions](biofolder/assets/AGENTS.md). The plan lives in
+`docs/workflow.yaml`. Each task gets a shared README and an `agent/` workspace.
+Users can add `manual/` alongside it when needed.
 
-Initialization also installs [module/task commands](biofolder/references/scaffold-commands.md):
+[Choose an environment](biofolder/references/pixi-environment.md) for the
+project or individual tools. Pixi is the default for Python, R and JupyterLab.
+Use a pinned Docker or Singularity/Apptainer image when it simplifies setup
+or fits the cluster. The [project commands](biofolder/references/scaffold-commands.md)
+work through Pixi or directly with Python.
 
 ```bash
-pixi run add-module transcriptomics
-pixi run add-task transcriptomics differential-expression
+pixi run --locked add-module transcriptomics
+pixi run --locked add-task transcriptomics differential-expression
 cd modules/transcriptomics
-pixi run add-task enrichment
+pixi run --locked add-task enrichment
 ```
 
-Modules are unnumbered; tasks receive the next number within their module.
+Modules are unnumbered. Tasks receive the next number within their module.
 
 Upload manual results with the [result sync command](biofolder/references/sync-results.md):
 
 ```bash
 # Preview all modules, using a remote already configured in rclone.
-pixi run sync-results --remote my-box --destination Project_Results
+pixi run --locked sync-results --remote my-box --destination Project_Results
 
 # Upload when ready; optionally select one module with --module.
-pixi run sync-results --remote my-box --destination Project_Results --upload
+pixi run --locked sync-results --remote my-box --destination Project_Results --upload
 ```
 
 The command copies `manual/results/`, `manual/figures/`, and `manual/tables/`,

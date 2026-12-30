@@ -3,7 +3,7 @@
 `docs/workflow.yaml` is the canonical project plan; each task's actual inputs,
 ordered data processing, analysis methods, and validation belong in
 `agent/docs/methods.md`, linked from its task README.
-Validate read-only with Research Flow in the project's Pixi environment. If
+Validate read-only with Research Flow in the configured project environment. If
 environment setup is blocked, safely parse YAML against this version 1 contract.
 
 | Field | Constraint |
@@ -25,10 +25,11 @@ environment setup is blocked, safely parse YAML against this version 1 contract.
 Use module-qualified IDs such as `rna-qc`. Link each shared task README in `notes`
 and record its ID in that README. Only `depends_on` defines execution order;
 parent grouping, folder numbers, and visual placement do not. Grouping nodes need
-no separate task folder, and `agent/` and `manual/` need no separate YAML tasks.
+no separate task folder. Keep one task per analysis, even if the user adds
+a `manual/` workspace.
 
 Resolve new plans' relative artifact paths from `docs/`: `../data/...` and
-`../modules/...`. Shell/Pixi commands remain project-root-relative. Preserve an
+`../modules/...`. Shell commands remain project-root-relative. Preserve an
 existing plan's explicitly different path base; reference external data in place.
 
 Project initialization authorizes drafting an initial plan: use `todo`, include
@@ -53,7 +54,9 @@ The automatic preview below remains separate.
 After creating or updating the canonical YAML, generate an offline, read-only
 HTML with Research Flow before reporting the work complete. Direct YAML edits
 do not trigger the app's automatic preview-on-Save behavior. Run from the project
-root, adapting the paths to an existing project's conventions:
+root, adapting paths to the project. The example uses Pixi. In a container,
+run the same block with `python3 -` in the environment that provides Research
+Flow. Pass standard input through and make the project's `docs/` writable.
 
 ```bash
 pixi run --locked python - <<'PY'

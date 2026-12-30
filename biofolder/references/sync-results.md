@@ -2,28 +2,32 @@
 
 Use a remote already configured in rclone, such as a Box, OneDrive, or Google
 Drive connection. `--remote` takes the configured name (for example, `my-box`),
-with an optional trailing colon; it does not take a provider name or cloud URL.
+with an optional trailing colon. Use the remote name shown by `rclone listremotes`.
 `--destination` is the folder path within that remote. Quote paths with spaces.
 
 ```bash
 # Preview: no files are uploaded. --dry-run is also accepted explicitly.
-pixi run sync-results --remote my-box --destination Project_Results
+pixi run --locked sync-results --remote my-box --destination Project_Results
 
 # Upload new or changed files when ready.
-pixi run sync-results --remote my-box --destination Project_Results --upload
+pixi run --locked sync-results --remote my-box --destination Project_Results --upload
 
 # Limit either mode to one existing module.
-pixi run sync-results --remote my-onedrive --destination "Research/Project Results" --module transcriptomics
+pixi run --locked sync-results --remote my-onedrive --destination "Research/Project Results" --module transcriptomics
 ```
 
-The command selects files in each task's `manual/results/`, `manual/figures/`,
-and `manual/tables/` across all modules. Running from a module or task directory
-does not narrow the selection; use `--module` explicitly. Existing numbered
-modules retain their full names.
-Inherited rclone file-selection settings are ignored; remote configuration and
-credentials remain available.
+Without Pixi, replace `pixi run --locked sync-results` with
+`python3 scripts/biofolder.py sync-results` from the project root.
 
-Paths are preserved relative to the project root. For example:
+The command selects existing files in `manual/results/`, `manual/figures/`,
+and `manual/tables/` across all modules. Tasks without manual results contribute
+no files. Sync never creates a manual workspace or falls back to agent outputs.
+Use `--module` to limit the selection even when invoking from inside a module.
+Existing numbered modules retain their full names.
+The helper ignores inherited file filters and preserves remote configuration
+and credentials.
+
+The destination preserves each file's project-relative path.
 
 ```text
 modules/transcriptomics/tasks/01-differential-expression/manual/tables/genes.csv
@@ -41,23 +45,16 @@ uploaded from agent workspaces.
 
 ## Setup
 
-New-project initialization installs rclone and registers `sync-results` alongside
-the module/task commands. For an existing project, when setup is requested,
-merge the current [helper](../assets/biofolder.py) into `scripts/biofolder.py`,
-preserving customizations, and register the task in its existing Pixi manifest:
+Install the [project commands](scaffold-commands.md) and provide rclone in
+the environment that runs the helper. Preserve existing customizations. In
+an existing project, set up sync only when requested.
 
-```toml
-[tasks]
-sync-results = "python scripts/biofolder.py sync-results"
-```
+- With Pixi, use `pixi add rclone`, track the manifest and lockfile, then check
+  `pixi run --locked rclone version` and `pixi run --locked sync-results --help`.
+- Without Pixi, check `rclone version` and
+  `python3 scripts/biofolder.py sync-results --help` in the selected runtime.
+  Keep credentials separate from any container image.
 
-Use `[tool.pixi.tasks]` for a Pixi-enabled `pyproject.toml`. Add the dependency
-with `pixi add rclone`, track the manifest and lockfile, and verify
-`pixi run rclone version` and `pixi run sync-results --help`. Reuse the project's
-existing environment and other tasks. Updating the installed skill alone does
-not migrate existing project helpers.
-
-The user configures cloud credentials separately; list existing remote names
-with `pixi run rclone listremotes`. Preview the requested selection before the
-first upload and report any setup or access failure. Do not upload as part of
-initialization or feature testing.
+The user configures credentials separately. List available remote names with
+`rclone listremotes` in that environment. Preview the selection before the
+first upload and report setup or access failures. Upload only on request.

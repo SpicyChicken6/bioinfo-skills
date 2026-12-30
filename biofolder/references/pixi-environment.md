@@ -1,14 +1,55 @@
 # Project environment
 
-New-project initialization installs both runtimes in one project-root Pixi
-workspace, shared across modules and human/agent work. Use the default environment;
-add named environments only for incompatible dependencies. Honor a user-requested
-baseline or scaffold-only setup.
+Respect the user's runtime choice, existing project constraints and site policy.
+For scaffold-only requests, skip installation. Otherwise choose the simplest
+reproducible setup for the work.
 
-## Starter packages
+| Situation | Approach |
+| --- | --- |
+| A new project needs shared Python, R and notebooks | Start with one project-root [Pixi workspace](#pixi-starter-packages). |
+| A tool ships a maintained image, has conflicting dependencies or needs system libraries | Use a [container](#containers) for that tool. Keep the rest of the project on its existing runtime. |
+| The project already runs in a validated image or the site requires containers | Reuse that environment. Run the [project commands](scaffold-commands.md) directly without adding Pixi. |
 
-Install this baseline from conda-forge, then add domain packages as analyses need
-them. Let Pixi resolve compatible versions within known project constraints.
+Verify the chosen runtime on the target platform. Test required package imports,
+tool versions and access to requested data. Record external requirements and
+unresolved setup in `docs/environment.md`. If a check fails, finish independent
+scaffolding and report what remains unverified.
+
+## Containers
+
+Use Docker where it is supported or Singularity/Apptainer on clusters that
+provide it. Reuse the project's scheduler or workflow profile. For example, if
+one tool has a validated cluster image, run just that step with the image and
+keep notebooks and Research Flow in the existing Pixi environment.
+
+- Prefer an image from the project, tool maintainers or a trusted registry.
+  Pin the repository and digest for an OCI image. For a local SIF, record its
+  source and SHA-256 checksum. Keep image files and caches out of Git.
+- Record the runtime version, image identifier, working directory, mounts,
+  required resources and exact launch command in `docs/environment.md` or
+  tracked workflow configuration. Link the setup from `agent/docs/methods.md`
+  and identify the image used for each run.
+- Mount only required paths. Keep inputs read-only, direct outputs to the
+  task's `agent/` workspace and ensure the user can write the results.
+  Keep credentials out of images and tracked files.
+- Check the image on the target architecture and compute node with a version
+  or import check. Verify input visibility and output permissions before
+  starting work. Report runtime or site restrictions that block verification.
+
+For a container-only project, run the helper with Python 3 in a suitable
+environment with the project mounted at its working directory. Verify
+[Research Flow](#research-flow) there for previews and provide rclone for
+[result sync](sync-results.md). Keep project tools out of specialized analysis
+images that do not need them.
+
+## Pixi starter packages
+
+Reuse an existing `pixi.toml` or Pixi-enabled `pyproject.toml`. Preserve
+constraints, channels, tasks and unrelated dependencies. Declare target
+platforms. Share the default environment across modules and add named
+environments only for incompatible dependencies.
+
+Install the baseline from conda-forge and add domain packages as needed.
 
 | Purpose | Python packages | R packages (conda names) |
 | --- | --- | --- |
@@ -20,72 +61,53 @@ them. Let Pixi resolve compatible versions within known project constraints.
 | File formats | `pyyaml`, `openpyxl` | `r-readxl`, `r-jsonlite`, `r-yaml` |
 | Testing | `pytest` | Base R checks |
 
-Also install `rclone` from conda-forge for the [result sync command](sync-results.md).
-In an existing project, add it with `pixi add rclone` when result sync setup is
-requested, preserving manifest constraints and tracking the updated lockfile.
-Verify `pixi run rclone version`; cloud credential setup is a separate action.
+Include [Research Flow](#research-flow) and `rclone`. Install the environment
+and verify both runtimes, package loading, notebook kernels and
+`pixi run --locked rclone version`. Keep cloud credential setup separate.
 
-## Jupyter and MCP
+## Pixi maintenance
 
-Apply this section only when the user requests Jupyter MCP use or setup.
+- Track the manifest and generated `pixi.lock`. Ignore `.pixi/`. Enforce the
+  lockfile for Pixi-managed scripts, tests, notebooks and tools. Ordinary
+  shell inspection and Git need no wrapper.
+- Diagnose conflicts and stale locks before changing dependencies. Prefer
+  Pixi-managed packages, including PyPI support. Consider a pinned image for
+  hard-to-install tools before maintaining a custom library.
+- If a package must run in Pixi but Pixi cannot provide it, use its native
+  installer with the Pixi runtime and a project-local library visible to
+  project sessions. Preserve managed packages and avoid user/system libraries.
+  Record pinned sources, versions or checksums, dependencies and reproduction
+  commands separately from `pixi.lock`. Ignore the installed library and verify
+  the package and any required data.
+- Use command-scoped `--run-post-link-scripts` only after reviewing package
+  provenance and hook contents. Avoid persistent opt-ins. Verify package loading
+  and any downloaded annotation data. If execution policy denies the action,
+  explain the blocker and request approval without retrying by another route.
 
-- Add `jupyter-collaboration` and `jupyter-mcp-tools` to the JupyterLab
-  environment, and install `jupyter-mcp-server` in the connector's environment.
-  Manage these through Pixi, using PyPI dependencies where needed; reuse
-  compatible installations and lock the resolved versions.
-- Follow the [official setup guide](https://github.com/datalayer/jupyter-mcp-server#-getting-started)
-  for the selected deployment. The connector may run alongside Jupyter or in
-  a separate Pixi environment on its host.
-- Register the connection in the agent client separately; installing packages
-  alone does not enable MCP tools.
-- Verify shared notebook editing, saved cell outputs, and execution in the
-  project's kernel. Report unavailable connections or failed checks as incomplete
-  MCP setup; ordinary script execution can proceed through Pixi.
+See the [Pixi documentation](https://pixi.prefix.dev/latest/) for command details.
 
 ## Research Flow
 
-Include `research-flow` in the project environment. If missing, install a
-versioned wheel from its [official GitHub releases](https://github.com/SpicyChicken6/research-flow/releases)
-as a Pixi-managed PyPI dependency; it is not published on the PyPI index.
-Preserve a compatible existing version. Verify the CLI and read-only YAML parser
-without starting the server.
+Reuse a compatible installation. Otherwise use a versioned wheel from the
+[official releases](https://github.com/SpicyChicken6/research-flow/releases)
+or a source build pinned to a full upstream commit if the required renderers
+are unreleased. In Pixi, use a managed PyPI dependency and track the resolved
+source in the manifest and lockfile. For containers, pin it in the image build.
+Preserve explicit project pins.
 
-Workflow previews also require `research_flow.workflow_html.render_workflow_html`
-(and `research_flow.workflow_plot.render_workflow_svg` for figures). Check these
-imports through `pixi run --locked python`; a version string alone does not prove
-support. The published v0.8.7 wheel predates these renderers. Use a compatible
-release containing them, or, while unreleased, an official source build pinned to
-a full commit SHA as a Pixi-managed PyPI dependency. Preserve explicit project pins
-and record the resolved source in the manifest and lockfile. If constraints prevent
-installation, report preview generation as blocked. Verify the installation by
-[generating the workflow preview](workflow-yaml.md#regenerate-the-preview).
+Verify the CLI and read-only YAML parser without starting a server. Check
+`research_flow.workflow_html.render_workflow_html` in the selected Python
+runtime and `research_flow.workflow_plot.render_workflow_svg` for figures.
+[Generate the preview](workflow-yaml.md#regenerate-the-preview) to confirm
+support. Report any constraint that blocks generation.
 
-## Setup and maintenance
+## Jupyter and MCP
 
-- Reuse an existing Pixi manifest (`pixi.toml` or Pixi-enabled `pyproject.toml`),
-  preserving constraints, channels, tasks, and unrelated dependencies. Declare
-  known compute platforms; a successful solve does not verify execution there.
-- Track the manifest and generated `pixi.lock`; ignore `.pixi/`. Initialization
-  requires a real installation and lightweight Python/R package-loading checks,
-  with interpreters and libraries coming from the project environment. Add notes
-  in `docs/environment.md` only for manual setup steps, external requirements,
-  or unresolved setup issues.
-- Run analysis code, notebooks, tests, and scientific CLIs through Pixi with the
-  lockfile enforced. Ordinary shell inspection and Git need no Pixi wrapper.
-- Prefer Pixi-managed dependencies, including PyPI support. Preserve constraints
-  and diagnose installation failures or stale locks before choosing a fallback.
-- If Pixi cannot provide a required package, use its native installer with the
-  Pixi runtime and a project-local library visible to project sessions. Do not
-  overwrite Pixi-managed packages or use user/system libraries. Track pinned
-  sources, versions/checksums, dependencies, and reproduction commands separately
-  from `pixi.lock`; ignore installed libraries and verify package functionality.
-- Agents may use command-scoped `--run-post-link-scripts` after reviewing package
-  provenance and hook contents for actions appropriate to the setup. Avoid
-  persistent opt-ins; verify package loading and any downloaded annotation data.
-  If execution policy denies the action, explain the blocker and request approval;
-  do not retry the denied action through another mechanism.
-- If installation or a dependency is unavailable, report the blocker and a
-  reproducible resolution; finish independent scaffolding and mark environment
-  setup incomplete. Do not silently omit packages or substitute system runtimes.
-
-See the [Pixi documentation](https://pixi.prefix.dev/latest/) for command details.
+Configure Jupyter MCP only on request. Follow the
+[official setup guide](https://github.com/datalayer/jupyter-mcp-server#-getting-started)
+for the deployment. Add `jupyter-collaboration` and `jupyter-mcp-tools` to the
+JupyterLab environment and `jupyter-mcp-server` to the connector environment.
+Reuse compatible installations and pin versions in the chosen environment.
+Register the connection separately in the agent client. Verify shared editing,
+saved outputs and execution with the project kernel. Report incomplete setup
+and use scripts or executed notebooks for independent work.

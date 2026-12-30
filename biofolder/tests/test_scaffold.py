@@ -101,13 +101,13 @@ class ScaffoldTests(unittest.TestCase):
         for name in ("notes.v1", "!!!"):
             self.assertEqual(list((self.root / "modules" / name).iterdir()), [])
 
-    def test_root_task_creates_module_and_both_workspaces(self):
+    def test_new_task_creates_only_the_agent_workspace(self):
         self.run_helper("task", "transcriptomics", "Differential Expression")
         task = self.root / "modules/transcriptomics/tasks/01-differential-expression"
         self.assertTrue((task / "README.md").is_file())
-        for owner in ("agent", "manual"):
-            for leaf in LEAVES:
-                self.assertTrue((task / owner / leaf / ".gitkeep").is_file())
+        self.assertFalse((task / "manual").exists())
+        for leaf in LEAVES:
+            self.assertTrue((task / "agent" / leaf / ".gitkeep").is_file())
 
     def test_installed_helper_creates_methods_from_template_and_readme_link(self):
         self.run_helper("task", "rna", "Differential Expression")
@@ -119,14 +119,13 @@ class ScaffoldTests(unittest.TestCase):
         self.assertEqual(methods.read_text(encoding="utf-8"), expected)
         self.assertIn("[methods and run summaries](agent/docs/methods.md)",
                       (task / "README.md").read_text())
-        self.assertFalse((task / "manual/docs/methods.md").exists())
         self.assertFalse((task / "agent/docs/review.md").exists())
 
     def test_module_inferred_from_original_cwd_not_pixi_task_cwd(self):
         self.run_helper("module", "rna")
         module = self.root / "modules/rna"
         self.run_helper("task", "qc", caller=module)
-        self.run_helper("task", "enrichment", caller=module / "tasks/01-qc/manual/code")
+        self.run_helper("task", "enrichment", caller=module / "tasks/01-qc/agent/code")
         self.assertTrue((module / "tasks/02-enrichment").is_dir())
         self.assertTrue((module / "tasks/02-enrichment/agent/docs/methods.md").is_file())
 
@@ -150,6 +149,7 @@ class ScaffoldTests(unittest.TestCase):
         (module / "README.md").write_text("Human module notes\n")
         (task / "README.md").write_text("Human task notes\n")
         (task / "agent/docs/methods.md").write_text("Recorded methods and unresolved caveats\n")
+        (task / "manual/code").mkdir(parents=True)
         (task / "manual/code/script.R").write_text("# Human code\n")
         shutil.rmtree(task / "agent/tests")
         before = self.snapshot()
@@ -167,6 +167,7 @@ class ScaffoldTests(unittest.TestCase):
         before = self.snapshot()
         result = self.run_helper("task", "rna", "qc")
         self.assertEqual(before, self.snapshot())
+        self.assertFalse((task / "manual").exists())
         self.assertIn("Existing:", result.stdout)
 
     def test_missing_module_context_gives_usage_without_creating_folders(self):
@@ -187,9 +188,12 @@ class ScaffoldTests(unittest.TestCase):
         self.run_helper("module", module.name)
         self.run_helper("task", module.name, "qc")
         self.run_helper("task", "de", caller=module)
-        self.run_helper("task", "enrichment", caller=module / "tasks/02-de/manual/code")
+        manual = module / "tasks/02-de/manual/code"
+        manual.mkdir(parents=True)
+        self.run_helper("task", "enrichment", caller=manual)
         self.assertTrue((module / "tasks/02-de").is_dir())
         self.assertTrue((module / "tasks/03-enrichment").is_dir())
+        self.assertFalse((module / "tasks/03-enrichment/manual").exists())
         self.assertEqual(list((self.root / "modules").iterdir()), [module])
 
     def test_numeric_module_prefix_is_never_treated_as_an_alias(self):
@@ -229,6 +233,32 @@ class ScaffoldTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((self.root / "modules/rna").is_dir())
         self.assertTrue((self.root / "modules/rna/tasks/01-qc/agent/docs/methods.md").is_file())
+
+    def test_direct_helper_without_pixi_uses_install_location_and_caller(self):
+        (self.root / "pixi.toml").unlink()
+        env = {key: value for key, value in os.environ.items() if key not in ("PIXI_PROJECT_ROOT", "INIT_CWD")}
+        module = self.root / "modules/rna"
+        for caller, command in ((self.root, ("module", "rna")), (module, ("task", "qc"))):
+            result = subprocess.run(
+                [sys.executable, str(self.helper), *command], cwd=caller, env=env,
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+        task = module / "tasks/01-qc"
+        self.assertTrue((task / "agent/docs/methods.md").is_file())
+        self.assertFalse((task / "manual").exists())
+
+    def test_uninstalled_asset_cannot_scaffold_via_inherited_pixi_root(self):
+        asset = self.root / "assets/biofolder.py"
+        asset.parent.mkdir()
+        shutil.copyfile(HELPER, asset)
+        result = subprocess.run(
+            [sys.executable, str(asset), "task", "rna", "qc"], cwd=self.root,
+            env=dict(os.environ, PIXI_PROJECT_ROOT=str(self.root)), capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("scripts/biofolder.py", result.stderr)
+        self.assertFalse((self.root / "modules").exists())
 
 
 if __name__ == "__main__":

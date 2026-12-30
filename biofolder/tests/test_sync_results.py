@@ -83,6 +83,15 @@ class SyncResultsTests(unittest.TestCase):
                 self.assertFalse(self.destination.exists())
                 self.assertEqual(self.project_snapshot(), before)
 
+    def test_agent_only_project_syncs_nothing_and_creates_no_workspace(self):
+        self.write_source("modules/rna/tasks/01-de/agent/tables/private.csv")
+        before = self.project_snapshot()
+        for mode in ((), ("--upload",)):
+            with self.subTest(mode=mode):
+                self.sync(*mode)
+                self.assertEqual(self.destination_files(), {})
+                self.assertEqual(self.project_snapshot(), before)
+
     def test_upload_only_manual_outputs_with_complete_project_paths(self):
         expected = {
             "modules/01-bulk-rnaseq/tasks/01-de/manual/results/volcano/tables/effects.csv": b"effect\n",

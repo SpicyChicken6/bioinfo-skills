@@ -1,11 +1,20 @@
 # Project commands
 
-During project initialization, copy [the helper](../assets/biofolder.py) to
-`scripts/biofolder.py` in the project. The helper uses Python's standard library;
-result uploads also require the Pixi-managed `rclone` executable.
-Register these tasks in the existing Pixi manifest, preserving other tasks and
-any customized helper. For an existing project, install module/task commands
-when adding a module/task; add result sync when requested.
+Copy [the helper](../assets/biofolder.py) to `<project>/scripts/biofolder.py`.
+It finds the project root from that location and uses only the Python 3
+standard library for scaffolding. [Result sync](sync-results.md) also needs
+rclone. During initialization, set up all three commands. In an existing
+project, add the requested commands and preserve customizations.
+
+Check existing copies of the helper when adding tasks. If a legacy helper
+creates `manual/` automatically, update its task creation logic or create the
+new task by hand. Leave existing workspaces intact.
+
+## Pixi
+
+Merge the tasks into `pixi.toml`, or use `[tool.pixi.tasks]` in a Pixi-enabled
+`pyproject.toml`. Keep the default task working directory and preserve
+`INIT_CWD` so the helper can identify the caller's module.
 
 ```toml
 [tasks]
@@ -14,52 +23,48 @@ add-task = "python scripts/biofolder.py task"
 sync-results = "python scripts/biofolder.py sync-results"
 ```
 
-For a Pixi-enabled `pyproject.toml`, use `[tool.pixi.tasks]` instead. Keep the
-default task working directory and do not override `INIT_CWD`: the helper uses
-Pixi's original invocation directory to identify the module for `add-task`.
-`sync-results` always selects from the project root, regardless of invocation
-directory; use its explicit `--module` option to limit scope.
+After setup, ensure the lockfile matches the manifest before running tasks.
 
 ```bash
-# From the project root; add-task also creates a missing module.
-pixi run add-module transcriptomics
-pixi run add-task transcriptomics differential-expression
-
-# From a module or anywhere below it:
+pixi run --locked add-module transcriptomics
+pixi run --locked add-task transcriptomics differential-expression
 cd modules/transcriptomics
-pixi run add-task enrichment
+pixi run --locked add-task enrichment
 ```
 
-Modules have no automatic number. Tasks use the highest existing task number + 1
-within that module, starting at `01`; gaps are not reused. New names become
-lowercase hyphenated folder names; quote names containing spaces. Module lookup
-prefers an exact existing name, then a unique normalization-equivalent name;
-ambiguous matches require an exact name. Numeric prefixes are part of module
-names: select an older numbered module by its full name or from inside it.
+## Without Pixi
 
-A module gets `README.md` with **Description**, **Requirements**, and **Tasks**,
-plus a `tasks/` directory. Fill in applicable requirements and task README links;
-omit Requirements if none apply. A new task gets a shared `README.md` plus
-`agent/` and `manual/`, each with `code/`, `tests/`, `data/interim/`,
-`data/processed/`, `figures/`, `tables/`, `docs/`, and `logs/`. The task README has
-**Description**, **Plan**, and **Output** sections for a concise task brief. New
-tasks also get `agent/docs/methods.md` from the [methods template](../assets/task-methods.md),
-with the task title filled in and a link from the README's **Plan** section.
-Empty directories contain `.gitkeep` so they survive Git checkout. Existing tasks
-are returned unchanged, and existing files are never overwritten. Commands print
-the path; workflow plans and analysis execution remain separate from folder creation.
+Run from the project root in the chosen environment. For a container, mount
+the project so the helper can read existing files and write new task folders.
 
-The agent fills in the generated methods file: label unexecuted procedures as
-planned, then record actual processing, parameters, checks, and run summaries
-with caveats as work proceeds. For an existing task missing the file, create it
-from the template and link it from **Plan** when working on that task.
+```bash
+python3 scripts/biofolder.py module transcriptomics
+python3 scripts/biofolder.py task transcriptomics differential-expression
+cd modules/transcriptomics
+python3 ../../scripts/biofolder.py task enrichment
+```
 
-See [result sync](sync-results.md) for cloud destination options, selection rules,
-and setup in existing projects. Initialization registers all three commands and
-installs rclone; it does not configure cloud credentials or upload files.
+## What the commands create
 
-For a requested wiki, use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
-for its separate commands. Ordinary scaffolding leaves Quarto and reports alone.
+- Modules are unnumbered. A new module contains `tasks/` and a README with
+  **Description**, **Requirements** and **Tasks**. Omit **Requirements**
+  when none apply.
+- Task creation adds a missing module. Inside a module, supply the task name
+  alone. The next number is one above the highest existing number in the
+  module, starting at `01`. Never fill gaps.
+- Quote names with spaces. New names become lowercase and hyphenated. Existing
+  module names match exactly first, then by unique normalized name. Use the
+  full name for ambiguous matches or legacy numbered modules.
+- Each new task gets a shared README with **Description**, **Plan** and
+  **Output**, plus the [standard `agent/` folders](project-layout.md). **Plan**
+  links to `agent/docs/methods.md` from the [methods template](../assets/task-methods.md).
+  Empty directories contain `.gitkeep`. When creating tasks by hand, include
+  the same methods record and link.
+- Users can create `manual/` alongside `agent/` when they need it. Only add
+  the requested subfolders, such as `manual/figures/`, on explicit request.
+- Commands print the path and leave existing tasks untouched. After adding a
+  task, link its README under **Tasks** in the module README. The helper only
+  links the tasks directory. Plan changes and analysis runs are separate.
 
-Verify both root and module-local invocations in a temporary project before
-reporting command setup complete; also check repeat calls preserve existing work.
+Verify root and module-local calls in a temporary project. Repeat a call to
+confirm it preserves existing files and does not add `manual/`.

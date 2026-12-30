@@ -49,7 +49,7 @@ with their parameters and place in the processing sequence.
 ## Reproduction and outputs
 
 - Code/notebook links, execution commands and working directory, run/version,
-  environment/lockfile reference, and random seeds where applicable.
+  lockfile or pinned image reference, and random seeds where applicable.
 - Output paths, what they contain, and their processing state/units for reuse.
 - Validation criteria and observed results, with links to evidence.
 

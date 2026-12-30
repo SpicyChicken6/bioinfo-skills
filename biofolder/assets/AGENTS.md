@@ -5,33 +5,28 @@ before work. Follow the user's scope and existing project conventions.
 
 ## Communication and documentation
 
-- Default to concise, clear responses and documentation.
-- Keep root `README.md` limited to project background and research questions.
-  Track tasks and dependencies in `docs/workflow.yaml`, with details in
-  module/task READMEs.
-- Module READMEs use **Description**, optional **Requirements**, and **Tasks** links.
-  Reference shared configuration for conventions such as sample-group colors.
-- Task READMEs use **Description**, **Plan**, and **Output**: briefly state
-  what the task does and why, its main steps, and expected deliverables.
-- Create and maintain `agent/docs/methods.md` in each task; add it if missing when
-  working on an existing task and link it from the task README's **Plan** section.
-  Document actual inputs, data processing in execution order, analysis methods,
-  reproduction commands, and validation, with links to code and outputs. Identify
-  upstream preprocessing and incoming data scale. For normalization and
-  transformations, record exact methods, parameters/formulas, reference or
-  scaling factors, applicable axes/groups, and resulting scale. Include filtering,
-  missing-value handling, and other processing when used, plus observed checks.
-  Identify the data version used by each analysis and figure. Mark unknowns and
-  unexecuted steps explicitly; update this record when methods or inputs change.
-  After each agent run on a task, including partial or failed runs, append a dated
-  summary with run ID, command, code revision, environment and input versions,
-  outcomes, output links, checks, caveats, and follow-ups before the final
-  response. Preserve earlier entries and unresolved caveats, record evidence for
-  resolutions, and link the record in the response.
-- Include decision points only when user input is needed or the choice
-  materially changes the analysis. Use sensible defaults for routine choices.
-- Keep implementation details, alternative approaches, and troubleshooting
-  out of the overview unless needed to understand the work. Expand when asked.
+- Keep responses and overviews concise. Raise decisions when user input is
+  needed or the choice materially changes the analysis.
+- Limit the root `README.md` to project background and research questions.
+  Keep tasks and dependencies in `docs/workflow.yaml`.
+- Module READMEs use **Description**, optional **Requirements** and **Tasks**
+  with links to task READMEs. Reference shared configuration for conventions
+  such as sample-group colors.
+- Task READMEs use **Description**, **Plan** and **Output**. State the purpose,
+  main steps and expected deliverables. Link accepted artifacts and preserve
+  human notes. Workspace ownership does not establish validation.
+- Maintain `agent/docs/methods.md` for each task. Create it if missing when
+  working on a task and link it from **Plan**. Record inputs, upstream processing,
+  ordered steps, methods, commands and validation. Link code and outputs.
+  For each analysis and figure, identify the input version and scale. Record
+  filtering, missing-value handling, normalization and transformations as
+  applicable, including parameters, formulas, reference factors, axes, groups,
+  resulting scale and observed checks. Mark unknown and planned steps explicitly.
+- Update methods when inputs or procedures change. Before responding after
+  each run, even a partial or failed one, append a dated summary with run ID,
+  command, revision, environment and input versions, outcomes, output links,
+  checks, caveats and follow-ups. Preserve earlier entries and unresolved
+  caveats. Cite evidence for resolutions and link the record in the response.
 
 ## Diagrams and project wiki
 
@@ -47,96 +42,77 @@ Load the relevant installed skill or follow its linked instructions.
 
 ## Structure and ownership
 
-- Use `modules/<module>/tasks/<NN-task>/`: unnumbered modules and stable task
-  numbers. Preserve existing names. Each task has a shared `README.md` plus
-  `agent/` and `manual/` workspaces.
-- Use `pixi run add-module <module>` and `pixi run add-task <module> <task>`.
-- Put agent work in `agent/`, using `code/`, `tests/`, `data/interim/`,
-  `data/processed/`, `figures/`, `tables/`, `docs/`, and `logs/` as needed.
-  Read human work for context; change `manual/` only when explicitly requested.
-- Human reviews and next-task guidance live in each task's `agent/docs/review.md`.
-  Read relevant reviews, when present, before continuing work or starting a
-  dependent task. These files are human-written; preserve them unless asked to
-  edit. Agents do not need to create or update reviews.
-- Keep the task README's **Output** section current with links to accepted artifacts;
-  preserve human notes. Keep the methods record in `agent/docs/methods.md`, with
-  supporting evidence in workspace notebooks or reports. Ownership does not imply validation.
-- Keep data at its shared scope: project data across modules, module data across
-  tasks, and task derivatives in their producing workspace. Reference one
-  authoritative copy and preserve raw inputs unchanged.
-- Use `interim/` for intermediate datasets, `processed/` for analysis-ready data,
-  and `tables/` for findings. Archive retired work under root `.archive/` with
-  provenance; active work must not depend on archived files.
-- For requested uploads, use `pixi run sync-results --remote <name> --destination <folder>`
-  (preview; add `--upload` to copy). Only manual `results/`, `figures/`, and `tables/`
-  are included; use `--help` for options.
+- Use `modules/<module>/tasks/<NN-task>/` with unnumbered modules and stable
+  task numbers. Preserve existing names. New tasks contain a shared `README.md`
+  and only the `agent/` workspace.
+- In Pixi, run `pixi run --locked add-module <module>` or `pixi run --locked add-task <module> <task>`.
+  Without Pixi, run `python3 scripts/biofolder.py module <module>` or
+  `python3 scripts/biofolder.py task <module> <task>` from the project root.
+- Put agent work under `agent/` in `code/`, `tests/`, `data/interim/`,
+  `data/processed/`, `figures/`, `tables/`, `docs/` and `logs/`.
+- Users can add a sibling `manual/` for their work. Read it for context if
+  present. Create or change it only on explicit request.
+- Before resuming work or starting a dependent task, read any human review
+  in `agent/docs/review.md`. Leave its creation and editing to the user
+  unless asked.
+- Keep shared data at project or module level and task derivatives in the
+  producing workspace. Reference one authoritative copy. Preserve raw inputs.
+  Use `interim/` for intermediate datasets, `processed/` for analysis-ready data
+  and `tables/` for findings. Document provenance for retired work in root
+  `.archive/` and remove active dependencies on it.
+- For requested uploads, preview with `pixi run --locked sync-results` or
+  `python3 scripts/biofolder.py sync-results` plus `--remote <name> --destination <folder>`.
+  Add `--upload` to copy only existing `manual/results/`, `manual/figures/`
+  and `manual/tables/`. Skip tasks without manual outputs.
 
 ## Analysis and execution
 
-- For packages with an established workflow, consult the official documentation,
-  vignette, or maintained tutorial applicable to the installed package version,
-  assay, inputs, and study design before implementing the analysis. Follow its
-  core steps and produce the relevant standard results and recommended
-  diagnostics within the requested scope; reuse verified upstream steps.
-- Adapt settings to the data and question rather than copying tutorial defaults
-  blindly. Record the workflow source, package version, and material deviations
-  with their rationale in `agent/docs/methods.md`. If the official workflow is
-  unsuitable or unavailable, explain the limitation and justify the alternative.
-- Add extra tests, sensitivity analyses, and custom summaries after establishing
-  the standard results, and label them as extensions. Do not silently replace the
-  established workflow or omit relevant diagnostics in favor of a custom analysis.
-- Optionally use [plotbook-reference](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/plotbook-reference/SKILL.md)
-  for figure examples and plotting code when helpful. Continue without Plotbook
-  when you judge another approach better suited to the task, while following the
-  project's plotting conventions.
-- Use scripts or notebooks in `agent/code/` for analysis and figures.
-  Agents may run scripts directly through the project Pixi environment.
-  For notebooks, use the project Pixi kernel, keep cells focused and runnable
-  in order, and save key outputs.
-- Use the configured Jupyter MCP connection only when instructed by the user.
-  If a requested connection is unavailable, report the limitation and use
-  scripts or executed notebooks as appropriate.
-- On Slurm clusters, run notebook kernels in compute-node allocations.
-  Request suitable memory and walltime; reuse suitable existing sessions.
-- Extract reusable or complex logic into scripts. When using notebooks, keep
-  their parameters, steps, and results understandable.
-- Use Slurm for substantial unattended jobs and Nextflow for multi-step
-  or parallel workflows. Standalone scripts may use sbatch directly.
-- Reuse cluster profiles, record run details, and verify outputs.
-- Review persisted results without automatically resubmitting jobs.
-  Save expensive intermediates.
+- Follow the official documentation, vignette or maintained tutorial for the
+  installed package version, assay, inputs and study design. Adapt settings
+  to the data and question. Reuse verified upstream steps and produce relevant
+  standard results and diagnostics within scope before adding labeled extensions.
+  In `agent/docs/methods.md`, cite the workflow and package version. Explain
+  material deviations or the need for an alternative if guidance is unavailable
+  or unsuitable.
+- Use [plotbook-reference](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/plotbook-reference/SKILL.md)
+  for figure examples and code when useful. Follow project plotting conventions.
+- Keep analysis scripts and notebooks in `agent/code/`. Run them in the chosen
+  environment with a matching kernel. Keep cells runnable in order, save key
+  outputs and extract complex or reusable logic into scripts.
+- Use Jupyter MCP only on request. If unavailable, report the limitation and
+  use scripts or executed notebooks as appropriate.
+- On Slurm, run kernels in compute-node allocations. Request suitable memory
+  and walltime and reuse compatible sessions. Use Slurm for substantial
+  unattended jobs and Nextflow for multi-step or parallel workflows.
+  Standalone scripts can use `sbatch` directly.
+- Reuse cluster profiles, record run details and verify saved results without
+  automatically resubmitting jobs. Save expensive intermediates and preserve Nextflow caches
+  and work directories while resume is needed.
 - Consult [Nextflow Agent Skills](https://github.com/nextflow-io/agent-skills)
-  when needed. Its launch-workflow skill targets Seqera Platform;
-  use the Slurm executor for direct cluster runs.
-- Preserve Nextflow caches and work directories while resume is needed.
+  when needed. Its launch-workflow skill targets Seqera Platform. Use the
+  Slurm executor for direct cluster runs.
 
-## Pixi
+## Environments
 
-- Use one project-root Pixi workspace shared by all modules and both workspaces.
-  Default new projects to Python and R with the starter data-science packages;
-  add analysis-specific dependencies as needed. Use named environments only
-  for incompatible toolchains.
-- During project setup, provision JupyterLab and kernels through Pixi.
-  Set up Jupyter MCP and collaboration support only when the user requests
-  MCP use or setup. Reuse compatible installations, configure the agent's
-  MCP connection separately, and verify shared notebook editing and execution.
-- If Research Flow is missing from the project environment, install a versioned
-  wheel from its [official releases](https://github.com/SpicyChicken6/research-flow/releases)
-  as a Pixi-managed PyPI dependency.
-- Prefer Pixi-managed dependencies and run through its locked environment.
-  Preserve constraints and diagnose failures before using a fallback. If Pixi
-  cannot provide a package, use its native installer with the Pixi runtime and a
-  project-local library visible to project sessions. Do not overwrite Pixi-managed
-  packages or use user/system libraries. Track pinned sources, versions/checksums,
-  dependencies, and reproduction commands separately from `pixi.lock`; ignore
-  installed libraries and verify affected packages and required data.
-- Agents may use command-scoped `--run-post-link-scripts` after reviewing package
-  provenance and hook contents for appropriate setup actions. Avoid persistent
-  opt-ins. If execution policy denies the action, explain it and request approval;
-  do not retry the denied action through another mechanism.
-- Track the manifest and generated `pixi.lock`; ignore `.pixi/`. Reuse an existing
-  Pixi-enabled `pyproject.toml` instead of adding a competing `pixi.toml`.
-  Report failed or incomplete environment setup.
+- Respect existing environments and site policy. Default to one shared Pixi
+  workspace with Python, R, JupyterLab and kernels. Use a pinned Docker or
+  Singularity/Apptainer image when it simplifies dependencies or suits the
+  platform. An image can cover one tool or the whole project.
+- For containers, record the runtime, OCI digest or SIF source and checksum,
+  mounts, working directory and launch command. Link the image to each run.
+  Keep inputs read-only and outputs writable by the user. Verify the tool and
+  paths on the target platform. Exclude images, caches and credentials from Git.
+- For Pixi, reuse `pixi.toml` or a Pixi-enabled `pyproject.toml`. Track the
+  manifest and `pixi.lock`, run with the lock enforced and ignore `.pixi/`.
+  Preserve constraints and prefer managed dependencies. Reserve named
+  environments for incompatible tools. Review package provenance and hook
+  contents before allowing post-link scripts for a single command. Respect
+  execution policy denials. Follow the
+  [environment guide](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/biofolder/references/pixi-environment.md)
+  for package fallbacks and Research Flow setup.
+- Verify packages, required data and Research Flow in their selected runtimes.
+  Set up Jupyter MCP and collaboration only on request. Verify the connection,
+  shared editing and execution. Report incomplete setup.
 
 ## Git
 
@@ -164,12 +140,12 @@ Load the relevant installed skill or follow its linked instructions.
   to interpret dependencies, recorded progress and artifacts.
   Reading the plan does not authorize executing tasks or editing the plan.
   Change only requested fields and preserve unrelated content and layout.
-- After creating or updating the YAML, run Research Flow through the project
-  Pixi environment to regenerate `docs/workflow-preview.html`, a self-contained,
+- After creating or updating the YAML, run Research Flow in its configured
+  environment to regenerate `docs/workflow-preview.html`, a self-contained,
   read-only viewer. Use the
   [preview recipe](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/biofolder/references/workflow-yaml.md#regenerate-the-preview);
   it also supports an SVG figure when needed. Verify and link the refreshed file
   in the response. If generation fails, report it and mark any old preview stale.
-  Keep YAML canonical; preview generation must not rewrite it or execute tasks.
+  Keep YAML canonical. Preview generation must never rewrite it or execute tasks.
 - YAML artifact paths are relative to `docs/`; commands run from the project root.
   Preserve another path base if an existing plan explicitly declares one.
