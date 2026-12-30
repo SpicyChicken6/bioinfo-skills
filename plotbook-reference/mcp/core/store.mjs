@@ -199,17 +199,26 @@ export function validateInspiration(body) {
   return { valid: true, ...fields, image: uploadSummary(image), ...(width && height ? { width, height } : {}) };
 }
 
-function summary(detail) {
-  const keys = ['id', 'title', 'category', 'analysisCategories', 'tags', 'language', 'kind', 'description', 'preview', 'source', 'createdAt', 'updatedAt', 'fileCount', 'hasCode', 'hasData', 'favorite'];
-  return Object.fromEntries(keys.filter(k => detail[k] !== undefined).map(k => [k, detail[k]]));
+function pick(record, keys) {
+  return Object.fromEntries(keys.filter(k => record[k] !== undefined).map(k => [k, record[k]]));
 }
 
-async function atomicJson(file, value) {
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  const temp = `${file}.${randomUUID()}.tmp`;
-  try { await fs.writeFile(temp, JSON.stringify(value, null, 2) + '\n'); await fs.rename(temp, file); }
-  catch (error) { await fs.rm(temp, { force: true }); throw error; }
+function summary(detail) {
+  return pick(detail, ['id', 'title', 'category', 'analysisCategories', 'tags', 'language', 'kind', 'description', 'preview', 'source', 'createdAt', 'updatedAt', 'fileCount', 'hasCode', 'hasData', 'favorite']);
 }
+
+/** A figure's inventory and attribution can be read independently of its script. */
+export function figureMetadata(detail) {
+  const item = { ...summary(detail), ...pick(detail, [
+    'codeFilename', 'intro', 'notes', 'interpretation', 'environment', 'sourceAttribution', 'sourceUsageScope',
+  ]) };
+  if (detail.sourceMetadata?.paper != null) item.sourceMetadata = { paper: detail.sourceMetadata.paper };
+  item.files = (detail.files || []).map(file => pick(file, ['name', 'type', 'path', 'size']));
+  return item;
+}
+
+const jsonText = value => JSON.stringify(value, null, 2) + '\n';
+const atomicJson = (file, value) => atomicBytes(file, jsonText(value));
 
 async function atomicBytes(file, bytes) {
   await fs.mkdir(path.dirname(file), { recursive: true });
@@ -232,13 +241,17 @@ export async function safeFile(root, relative) {
   return { real, stat };
 }
 
+async function statIfPresent(file) {
+  return fs.lstat(file).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+}
+
 // Check each library directory before descending into it, including paths that
 // may not exist yet in a fresh editor. The configured parent is trusted.
 export async function rejectLinks(...paths) {
   for (const file of paths) {
-    const stat = await fs.lstat(file).catch(error => {
-      if (error.code !== 'ENOENT') throw error;
-    });
+    const stat = await statIfPresent(file);
     if (stat && !stat.isDirectory() && (!stat.isFile() || stat.nlink > 1)) {
       throw new ApiError(400, 'Expected an ordinary library file or directory without links.');
     }
@@ -273,6 +286,7 @@ export function createStore({ dataDir } = {}) {
   };
   const templatesDir = path.join(dataDir, 'templates');
   const assetsDir = path.join(dataDir, 'assets');
+  const metadataDir = path.join(dataDir, 'metadata');
   const catalogPath = path.join(dataDir, 'catalog.json');
   const detailPath = id => path.join(templatesDir, `${safeId(id)}.json`);
   const inspirationPath = path.join(dataDir, 'inspiration.json');
@@ -293,10 +307,52 @@ export function createStore({ dataDir } = {}) {
     } catch (error) { if (error.code === 'ENOENT') throw new ApiError(404, 'Figure not found.'); throw error; }
   }
 
-  async function updateCatalog(catalog, detail) {
+  // Existing libraries opt in by creating metadata/. Check both paths before
+  // writing any assets or details for this edit.
+  async function metadataPath(id, optIn = false) {
+    const stat = await statIfPresent(metadataDir);
+    if (!stat && !optIn) return;
+    if (stat && !stat.isDirectory()) throw new ApiError(400, 'Expected a metadata directory without links.');
+    const file = path.join(metadataDir, `${safeId(id)}.json`);
+    const existing = await statIfPresent(file);
+    if (existing && (!existing.isFile() || existing.nlink > 1)) {
+      throw new ApiError(400, 'Expected a metadata file without links.');
+    }
+    return file;
+  }
+
+  async function rebuildMetadata() {
+    if (!await statIfPresent(catalogPath)) throw new ApiError(404, 'A catalog is required to index metadata.');
+    const catalog = await readCatalog();
+    if (catalog.version !== 1 || !Array.isArray(catalog.templates)) throw new ApiError(400, 'Unsupported catalog schema.');
+    await rejectLinks(metadataDir);
+    // Validate all inputs and output paths before opting in or replacing a file.
+    const records = new Map();
+    for (const { id } of catalog.templates) {
+      if (typeof id !== 'string' || records.has(id)) throw new ApiError(400, 'Invalid or duplicate template ID.');
+      const file = await metadataPath(id, true);
+      records.set(id, { file, text: jsonText(figureMetadata(await readDetail(id))) });
+    }
+    await fs.mkdir(metadataDir, { recursive: true, mode: 0o700 });
+    let changed = 0;
+    for (const { file, text } of records.values()) {
+      const current = await fs.readFile(file, 'utf8').catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+      });
+      if (current === text) continue;
+      await atomicBytes(file, text);
+      changed++;
+    }
+    return { total: records.size, changed };
+  }
+
+  async function updateCatalog(catalog, detail, metadata) {
+    if (metadata) await atomicJson(metadata, figureMetadata(detail));
+    const item = summary(detail);
+    if (detail.remoteBase?.sha) item.remoteSha = detail.remoteBase.sha;
     const index = catalog.templates.findIndex(t => t.id === detail.id);
-    if (index < 0) catalog.templates.unshift(summary(detail));
-    else catalog.templates[index] = summary(detail);
+    if (index < 0) catalog.templates.unshift(item);
+    else catalog.templates[index] = item;
     catalog.updatedAt = new Date().toISOString();
     await atomicJson(catalogPath, catalog);
   }
@@ -308,6 +364,7 @@ export function createStore({ dataDir } = {}) {
     const stage = path.join(dataDir, `.staging-${id}`);
     const assets = path.join(assetsDir, id);
     await rejectLinks(templatesDir, assetsDir);
+    const metadata = await metadataPath(id);
     const catalog = await readCatalog();
     const codeFilename = fields.language === 'Python' ? 'plot.py' : fields.language === 'R' ? 'plot.R' : 'plot.txt';
     const previewName = `cover${preview.ext}`;
@@ -332,7 +389,7 @@ export function createStore({ dataDir } = {}) {
       await fs.mkdir(path.dirname(assets), { recursive: true });
       await fs.rename(stage, assets);
       await atomicJson(detailPath(id), detail);
-      await updateCatalog(catalog, detail);
+      await updateCatalog(catalog, detail, metadata);
       committed = true;
       return detail;
     } finally {
@@ -340,17 +397,30 @@ export function createStore({ dataDir } = {}) {
       if (!committed) {
         await fs.rm(assets, { recursive: true, force: true });
         await fs.rm(detailPath(id), { force: true });
+        if (metadata) await fs.rm(metadata, { force: true });
       }
     }
   }
 
-  async function patchTemplate(id, body, expectedUpdatedAt) {
+  async function patchTemplate(id, body, expectedUpdatedAt, base) {
     const fields = validatePatch(body);
-    const original = await readDetail(id);
+    // A trusted remote detail can seed the first local edit only. Check for a
+    // competing editor inside the same write lock as the catalog update.
+    const local = await readDetail(id).catch(error => {
+      if (base === undefined || error.status !== 404) throw error;
+    });
+    if (base !== undefined && (local || typeof id !== 'string' || base?.id !== id || !expectedUpdatedAt)) {
+      throw new ApiError(409, 'This record changed. Read it again before updating.');
+    }
+    const original = local ?? base;
     if (expectedUpdatedAt !== undefined && original.updatedAt !== expectedUpdatedAt) {
       throw new ApiError(409, 'This record changed. Read it again before updating.');
     }
     const catalog = await readCatalog();
+    if (base !== undefined && catalog.templates.some(item => item.id === id)) {
+      throw new ApiError(409, 'The local record is missing. Check the library before updating.');
+    }
+    const metadata = await metadataPath(id);
     const next = Math.max(Date.now(), (Date.parse(original.updatedAt) || 0) + 1);
     const detail = { ...original, ...fields, updatedAt: new Date(next).toISOString() };
     if ('code' in fields) {
@@ -368,7 +438,7 @@ export function createStore({ dataDir } = {}) {
       detail.fileCount = detail.files.length;
     }
     await atomicJson(detailPath(id), detail);
-    await updateCatalog(catalog, detail);
+    await updateCatalog(catalog, detail, metadata);
     return detail;
   }
 
@@ -431,6 +501,7 @@ export function createStore({ dataDir } = {}) {
 
   return {
     readCatalog, readDetail, readInspiration,
+    rebuildMetadata: writer(rebuildMetadata),
     createTemplate: writer(createTemplate), patchTemplate: writer(patchTemplate),
     createInspiration: writer(createInspiration), patchInspiration: writer(patchInspiration),
     deleteInspiration: writer(deleteInspiration),
