@@ -18,8 +18,9 @@ NUMBERED = re.compile(r"^(\d+)-(.+)$")
 # Keep in sync with task-methods.md; embed it so the installed helper is standalone.
 TASK_METHODS_TEMPLATE = """# Methods: <task name>
 
-Record what actually ran. Label planned steps and unknown details explicitly;
-update this document when inputs or methods change.
+Record what actually ran. Link shared procedures and relevant decisions when
+available. Describe task-specific settings and deviations here. Label planned
+steps and unknowns clearly. Update this record when inputs or methods change.
 
 ## Inputs
 

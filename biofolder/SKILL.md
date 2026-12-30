@@ -29,7 +29,8 @@ The update source is [the Biofolder directory on GitHub](https://github.com/Spic
    existing setups. Default to Pixi for shared Python, R and notebook tools.
    Prefer a pinned Docker or Singularity/Apptainer image when it simplifies a
    toolchain or fits the compute platform. A single task can use an image
-   while the rest of the project stays on Pixi.
+   while the rest of the project stays on Pixi. Use `config/environment.yaml`
+   only for runtime settings that existing configuration doesn't cover.
 4. Install the [project commands](references/scaffold-commands.md). Create an
    unnumbered module per modality or major component, including integration
    when needed. Give tasks stable, zero-padded numbers. Preserve existing
@@ -49,6 +50,9 @@ separate from initialization unless requested.
 - In module READMEs, describe the module, list applicable **Requirements** and
   link task READMEs under **Tasks**. Define shared conventions once in project
   configuration. Document module inputs in `data/README.md`.
+- Keep group colors and reference figures by plot type in `config/plotting.yaml`.
+  Adapt the [plotting example](assets/plotting.yaml) when the project has
+  preferences to record. Reuse existing choices across tasks.
 - In task READMEs, explain the purpose under **Description**, list steps under
   **Plan** and describe expected deliverables under **Output**. Link accepted
   artifacts there.
@@ -56,14 +60,22 @@ separate from initialization unless requested.
   [review](assets/task-review.md) in `agent/docs/review.md`. Leave reviews
   to the user unless asked to edit them. Reference upstream artifacts with
   their provenance.
-- Keep [methods](assets/task-methods.md) in `agent/docs/methods.md` and link
-  them from **Plan**. Add any missing file or link when working on a task.
-  Distinguish planned work, upstream processing and executed steps. Follow the
+- Give every task its own [methods record](assets/task-methods.md) in
+  `agent/docs/methods.md` and link it from **Plan**. Add a missing record
+  or link when working on an existing task. Distinguish planned work,
+  upstream processing and executed steps. Follow the
   [analysis rules](assets/AGENTS.md#analysis-and-execution) for standard
   workflows, diagnostics and justified deviations.
-- After each run, including partial or failed runs, append a dated summary,
-  checks, caveats and follow-ups to the methods record. Preserve earlier entries
-  and link the record in the response.
+- Keep routine rationale in the methods record. Create `agent/docs/decisions.md`
+  only for choices that materially affect the task. Record the choice,
+  alternatives, rationale and trade-offs.
+- When multiple tasks share a procedure or decision, document it once in
+  `modules/<module>/docs/methods.md` or `modules/<module>/docs/decisions.md`.
+  Create only the file needed and link it from the affected tasks.
+- Each task can have multiple [analysis runs](references/project-layout.md#analysis-runs).
+  Keep outputs separate by run ID. Append dated summaries, checks, caveats
+  and follow-ups to the task's methods record, including partial and failed
+  attempts. Preserve earlier entries and link the record in the response.
 - For requested moves, check affected consumers, update references and verify
   them. Document the original path, reason and replacement for archived work.
   Follow the [Git rules](assets/AGENTS.md#git) for session checkpoints.

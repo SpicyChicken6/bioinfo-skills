@@ -1,0 +1,16 @@
+# Example for config/plotting.yaml. Replace the sample labels, colors and
+# figure paths with project choices. Remove entries that do not apply.
+palettes:
+  condition:
+    Control: "#0072B2"
+    Treated: "#D55E00"
+
+# Use example_file for a path relative to the project root, or plotbook_id
+# for an existing Plotbook figure. Both are optional.
+plots:
+  pca:
+    color_by: condition
+    style: "Use the same condition colors across panels and show one legend."
+  volcano:
+    example_file: config/plot-examples/volcano.svg
+    style: "Reuse the label placement and legend layout."

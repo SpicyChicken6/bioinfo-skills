@@ -44,6 +44,7 @@ class ScaffoldTests(unittest.TestCase):
         module = self.root / "modules" / "rna-seq"
         self.assertTrue((module / "README.md").is_file())
         self.assertTrue((module / "tasks").is_dir())
+        self.assertFalse((module / "docs").exists())
         self.assertIn("modules/rna-seq", result.stdout)
 
     def test_existing_module_names_are_preserved_by_both_commands(self):
@@ -119,7 +120,15 @@ class ScaffoldTests(unittest.TestCase):
         self.assertEqual(methods.read_text(encoding="utf-8"), expected)
         self.assertIn("[methods and run summaries](agent/docs/methods.md)",
                       (task / "README.md").read_text())
+        self.assertFalse((task / "agent/docs/decisions.md").exists())
         self.assertFalse((task / "agent/docs/review.md").exists())
+        self.assertFalse((task / "agent/docs/runs").exists())
+        for folder in ("figures", "tables", "logs"):
+            self.assertFalse(any(path.is_dir() for path in (task / "agent" / folder).iterdir()))
+        self.assertFalse((self.root / "config/environment.yaml").exists())
+        self.assertFalse((self.root / "config/plotting.yaml").exists())
+        self.assertFalse((self.root / "docs/methods.md").exists())
+        self.assertFalse((self.root / "docs/decisions.md").exists())
 
     def test_module_inferred_from_original_cwd_not_pixi_task_cwd(self):
         self.run_helper("module", "rna")
@@ -128,6 +137,7 @@ class ScaffoldTests(unittest.TestCase):
         self.run_helper("task", "enrichment", caller=module / "tasks/01-qc/agent/code")
         self.assertTrue((module / "tasks/02-enrichment").is_dir())
         self.assertTrue((module / "tasks/02-enrichment/agent/docs/methods.md").is_file())
+        self.assertFalse((module / "docs").exists())
 
     def test_numbering_uses_maximum_and_is_per_module(self):
         self.run_helper("task", "rna", "qc")
@@ -147,8 +157,12 @@ class ScaffoldTests(unittest.TestCase):
         module = self.root / "modules/rna"
         task = module / "tasks/01-qc"
         (module / "README.md").write_text("Human module notes\n")
+        (module / "docs").mkdir()
+        (module / "docs/methods.md").write_text("Shared processing steps\n")
+        (module / "docs/decisions.md").write_text("Module decisions\n")
         (task / "README.md").write_text("Human task notes\n")
         (task / "agent/docs/methods.md").write_text("Recorded methods and unresolved caveats\n")
+        (task / "agent/docs/decisions.md").write_text("Task decisions\n")
         (task / "manual/code").mkdir(parents=True)
         (task / "manual/code/script.R").write_text("# Human code\n")
         shutil.rmtree(task / "agent/tests")

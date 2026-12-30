@@ -11,9 +11,13 @@ reproducible setup for the work.
 | The project already runs in a validated image or the site requires containers | Reuse that environment. Run the [project commands](scaffold-commands.md) directly without adding Pixi. |
 
 Verify the chosen runtime on the target platform. Test required package imports,
-tool versions and access to requested data. Record external requirements and
-unresolved setup in `docs/environment.md`. If a check fails, finish independent
+tool versions and access to requested data. If a check fails, finish independent
 scaffolding and report what remains unverified.
+
+Use `config/environment.yaml` only for runtime settings such as image pins,
+mounts, working directories or resource limits. Skip it when existing
+configuration covers these settings. Keep Pixi dependencies in the manifest
+and lockfile, and record actual commands in task methods.
 
 ## Containers
 
@@ -25,10 +29,8 @@ keep notebooks in the existing Pixi environment.
 - Prefer an image from the project, tool maintainers or a trusted registry.
   Pin the repository and digest for an OCI image. For a local SIF, record its
   source and SHA-256 checksum. Keep image files and caches out of Git.
-- Record the runtime version, image identifier, working directory, mounts,
-  required resources and exact launch command in `docs/environment.md` or
-  tracked workflow configuration. Link the setup from `agent/docs/methods.md`
-  and identify the image used for each run.
+- Link the runtime configuration from `agent/docs/methods.md`. Record the
+  runtime version, exact image identifier and launch command for each run.
 - Mount only required paths. Keep inputs read-only, direct outputs to the
   task's `agent/` workspace and ensure the user can write the results.
   Keep credentials out of images and tracked files.

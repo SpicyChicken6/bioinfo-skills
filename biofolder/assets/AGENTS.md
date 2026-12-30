@@ -9,11 +9,13 @@ READMEs. Follow the user's scope and existing project conventions.
   needed or the choice materially changes the analysis.
 - Limit the root `README.md` to project background and research questions.
 - Module READMEs use **Description**, optional **Requirements** and **Tasks**
-  with links to task READMEs. Reference shared configuration for conventions
-  such as sample-group colors.
+  with links to task READMEs. Link shared configuration where it applies.
 - Task READMEs use **Description**, **Plan** and **Output**. State the purpose,
   main steps and expected deliverables. Link accepted artifacts and preserve
   human notes. Workspace ownership does not establish validation.
+
+## Methods and decisions
+
 - Maintain `agent/docs/methods.md` for each task. Create it if missing when
   working on a task and link it from **Plan**. Record inputs, upstream processing,
   ordered steps, methods, commands and validation. Link code and outputs.
@@ -21,6 +23,19 @@ READMEs. Follow the user's scope and existing project conventions.
   filtering, missing-value handling, normalization and transformations as
   applicable, including parameters, formulas, reference factors, axes, groups,
   resulting scale and observed checks. Mark unknown and planned steps explicitly.
+- Keep routine explanations in the methods record. Create a task's
+  `agent/docs/decisions.md` only when a choice materially affects its design,
+  execution or interpretation. Record the choice, alternatives, rationale
+  and trade-offs. Link the decision from the relevant method.
+- Create `modules/<module>/docs/` only for material shared by multiple tasks.
+  Use `methods.md` for common procedures and `decisions.md` for shared choices.
+  Create each file only when needed and link it from the module README and
+  affected task methods. Keep task-specific settings, deviations and run
+  summaries in each task's own methods record.
+- Number new analysis attempts within each task, starting at `run-001`.
+  Use the same run ID under `agent/figures/`, `agent/tables/` and `agent/logs/`
+  for the outputs that attempt produces. Preserve earlier outputs. Link
+  accepted files in **Output** using their exact run paths.
 - Update methods when inputs or procedures change. Before responding after
   each run, even a partial or failed one, append a dated summary with run ID,
   command, revision, environment and input versions, outcomes, output links,
@@ -72,6 +87,7 @@ Load the relevant installed skill or follow its linked instructions.
   In `agent/docs/methods.md`, cite the workflow and package version. Explain
   material deviations or the need for an alternative if guidance is unavailable
   or unsuitable.
+- Follow `config/plotting.yaml` when present.
 - Use [plotbook-reference](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/plotbook-reference/SKILL.md)
   for figure examples and code when useful. Follow project plotting conventions.
 - Keep analysis scripts and notebooks in `agent/code/`. Run them in the chosen
@@ -96,8 +112,10 @@ Load the relevant installed skill or follow its linked instructions.
   workspace with Python, R, JupyterLab and kernels. Use a pinned Docker or
   Singularity/Apptainer image when it simplifies dependencies or suits the
   platform. An image can cover one tool or the whole project.
-- For containers, record the runtime, OCI digest or SIF source and checksum,
-  mounts, working directory and launch command. Link the image to each run.
+- Use `config/environment.yaml` only for runtime settings missing from existing
+  configuration, such as a container image pin, mounts or resource limits.
+- For containers, pin an OCI image by digest or record the SIF source and
+  checksum. Record the exact launch command and image in the task's run summary.
   Keep inputs read-only and outputs writable by the user. Verify the tool and
   paths on the target platform. Exclude images, caches and credentials from Git.
 - For Pixi, reuse `pixi.toml` or a Pixi-enabled `pyproject.toml`. Track the

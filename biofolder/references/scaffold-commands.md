@@ -60,6 +60,9 @@ python3 ../../scripts/biofolder.py task enrichment
   links to `agent/docs/methods.md` from the [methods template](../assets/task-methods.md).
   Empty directories contain `.gitkeep`. When creating tasks by hand, include
   the same methods record and link.
+- New tasks start with no [analysis runs](project-layout.md#analysis-runs).
+  Create `agent/docs/decisions.md` and shared module docs only as needed
+  under the [project rules](../assets/AGENTS.md#methods-and-decisions).
 - Users can create `manual/` alongside `agent/` when they need it. Only add
   the requested subfolders, such as `manual/figures/`, on explicit request.
 - Commands print the path and leave existing tasks untouched. After adding a
