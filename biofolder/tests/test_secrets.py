@@ -8,13 +8,15 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import warnings
 
 
 HELPER = Path(__file__).resolve().parents[1] / "assets/biofolder_secrets.py"
-DEPENDENCIES = ("yaml", "cryptography", "keyring")
+DEPENDENCIES = ("yaml", "cryptography")
 TOKEN = "synthetic-token-for-tests"
+PHRASE = "synthetic passphrase for testing only"
+JOB_FILE = "BIOFOLDER_PASSPHRASE_FILE"
 CONFIG = "example:\n  token_env: EXAMPLE_TOKEN\n  command: client\n"
 
 
@@ -43,13 +45,14 @@ class SecretTests(unittest.TestCase):
         self.client = self.base / "client"
         self.client.write_text(
             '#!/bin/sh\nprintf "%s\\n" "$@" > "$CALL_LOG"\n'
+            '[ -z "${BIOFOLDER_PASSPHRASE_FILE+x}" ] || exit 92\n'
             f'[ "$EXAMPLE_TOKEN" = "{TOKEN}" ] || exit 91\nexit 17\n')
         self.client.chmod(0o700)
         spec = importlib.util.spec_from_file_location("biofolder_secrets", HELPER)
         self.helper = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.helper)
         self.keys = MemoryKeyring()
-        self.helper.native_keyring = lambda: self.keys
+        self.helper.native_keyring = Mock(return_value=self.keys)
         env = patch.dict(os.environ, HOME=str(self.home), PATH=str(self.base),
                          CALL_LOG=str(self.called), clear=True)
         env.start()
@@ -60,10 +63,13 @@ class SecretTests(unittest.TestCase):
         output = io.StringIO()
         with patch.object(sys, "argv", [self.helper.__file__, *args]), \
                 patch.object(sys.stdin, "isatty", return_value=tty), \
-                patch.object(getpass, "getpass", return_value=TOKEN, side_effect=prompt), \
+                patch.object(getpass, "getpass", return_value=TOKEN, side_effect=prompt) as ask, \
                 patch.object(sys, "stdout", output), patch.object(sys, "stderr", output):
             result = self.helper.main()
+        if not tty:
+            ask.assert_not_called()
         self.assertNotIn(TOKEN, output.getvalue())
+        self.assertNotIn(PHRASE, output.getvalue())
         for key in self.keys.values():
             self.assertNotIn(key, output.getvalue())
         self.assertEqual(result, code, output.getvalue())
@@ -75,6 +81,87 @@ class SecretTests(unittest.TestCase):
         self.invoke("set", "example", code=0)
         record, = self.home.rglob("*.fernet")
         return record
+
+    def enroll_hpc(self):
+        self.invoke("set", "example", "--backend", "passphrase", code=0,
+                    prompt=[TOKEN, PHRASE, PHRASE])
+        record, = self.home.rglob("*.fernet")
+        self.assertNotIn(TOKEN.encode(), record.read_bytes())
+        self.assertNotIn(PHRASE.encode(), record.read_bytes())
+        self.assertEqual(record.stat().st_mode & 0o777, 0o600)
+        self.addCleanup(self.helper.native_keyring.assert_not_called)
+        return record
+
+    def test_hpc_requires_manual_entry_and_matching_passphrases(self):
+        args = ("set", "example", "--backend", "passphrase")
+        self.invoke(*args, tty=False)
+        for phrase, repeat in (("short", "short"), (TOKEN, TOKEN), (PHRASE, PHRASE + " mismatch")):
+            self.invoke(*args, prompt=[TOKEN, phrase, repeat])
+        self.assertFalse(list(self.home.rglob("*.fernet")))
+        self.helper.native_keyring.assert_not_called()
+
+    def test_hpc_interactive_unlock_checks_passphrase_target_and_integrity(self):
+        record = self.enroll_hpc()
+        original = record.read_bytes()
+        args = ("run", "example", "--", "client")
+        self.invoke(*args, prompt=[PHRASE + " wrong"])
+        self.config.write_text(CONFIG.replace("EXAMPLE_TOKEN", "OTHER_TOKEN"))
+        self.invoke(*args, prompt=[PHRASE])
+        self.config.write_text(CONFIG)
+        self.assertEqual(record.read_bytes(), original)
+        record.write_bytes(original[:-12])
+        self.invoke(*args, prompt=[PHRASE])
+        record.write_bytes(original)
+        self.invoke(*args, prompt=[PHRASE], code=17)
+
+    def test_hpc_batch_uses_private_file_without_prompt_or_forwarding_its_path(self):
+        self.enroll_hpc()
+        path = self.base / "job-passphrase"
+        for mode, ending in ((0o400, "\n"), (0o600, ""), (0o600, "\r\n")):
+            with self.subTest(mode=mode), patch.dict(os.environ, {JOB_FILE: str(path)}):
+                path.write_text(PHRASE + ending)
+                path.chmod(mode)
+                self.invoke("run", "example", "--", "client", tty=False, code=17)
+                self.assertEqual(path.read_bytes(), (PHRASE + ending).encode())
+                path.unlink()
+
+    def test_hpc_batch_rejects_missing_unsafe_or_invalid_files(self):
+        record = self.enroll_hpc()
+        args = ("run", "example", "--", "client")
+        self.invoke(*args, tty=False)
+        private = self.base / "private"
+        private.write_text(PHRASE)
+        private.chmod(0o600)
+        link = self.base / "link"
+        link.symlink_to(private)
+        for path in (self.base / "missing", self.base, link, os.path.relpath(private)):
+            with self.subTest(path=path), patch.dict(os.environ, {JOB_FILE: str(path)}):
+                self.invoke(*args, tty=False)
+        for path, mode, contents in (
+            (self.root / "job", 0o600, PHRASE),
+            (record.parent / "job", 0o600, PHRASE),
+            (private, 0o640, PHRASE),
+            (private, 0o700, PHRASE),
+            (private, 0o600, ""),
+            (private, 0o600, PHRASE + "\nsecond line"),
+            (private, 0o600, PHRASE + " wrong"),
+        ):
+            with self.subTest(path=path, mode=mode), patch.dict(os.environ, {JOB_FILE: str(path)}):
+                path.write_text(contents)
+                path.chmod(mode)
+                self.invoke(*args, tty=False)
+
+    def test_cannot_switch_existing_keyring_record_to_passphrase(self):
+        record = self.enroll()
+        original = record.read_bytes()
+        self.invoke("set", "example", "--backend", "passphrase", prompt=[TOKEN, PHRASE, PHRASE])
+        self.assertEqual(record.read_bytes(), original)
+
+    def test_cannot_switch_existing_passphrase_record_to_keyring(self):
+        record = self.enroll_hpc()
+        original = record.read_bytes()
+        self.invoke("set", "example")
+        self.assertEqual(record.read_bytes(), original)
 
     def test_private_file_and_child_only_injection_with_literal_arguments(self):
         record = self.enroll()

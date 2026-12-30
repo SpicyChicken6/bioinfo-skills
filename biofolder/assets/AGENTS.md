@@ -78,8 +78,10 @@ project root. Use the existing numbered task folder name for `<task>`.
   runtime settings missing elsewhere, such as image pins, mounts or resources.
 - Keep only shareable references in optional `config/access.yaml`. Prefer
   existing logins. If secret tasks are installed, the user runs
-  `pixi run --locked set-secret <service>` privately. For authorized work,
-  verify `command` and `token_env`, then run
+  `pixi run --locked set-secret <service>` privately. On HPC without a keyring,
+  add `--backend passphrase` when saving. For batch jobs, point
+  `BIOFOLDER_PASSPHRASE_FILE` to a private, site-provided passphrase file.
+  For authorized work, verify `command` and `token_env`, then run
   `pixi run --locked with-secret <service> -- <command> [args]`.
   If access is missing, ask the user to sign in privately. Never request or
   print secrets. Keep them out of project files, arguments, logs and reports.

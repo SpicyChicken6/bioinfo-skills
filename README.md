@@ -60,6 +60,8 @@ Modules are unnumbered. Tasks receive the next number within their module.
 For projects that need API tokens, enable the optional [secret commands](biofolder/references/access.md).
 Users enter tokens privately with `set-secret`. Agents use `with-secret` to
 pass a token to the configured program without copying its value into chat.
+[HPC jobs without a keyring](biofolder/references/access.md#hpc-without-a-keyring)
+can unlock the token interactively or through a site-provided passphrase file.
 
 To [reserve a new analysis run](biofolder/references/scaffold-commands.md#reserve-an-analysis-run)
 for an existing task, run this from the project root.

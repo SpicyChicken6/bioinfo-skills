@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Optional local token storage for trusted Biofolder projects on macOS and Linux."""
 
+import base64
 import getpass
 import hashlib
 import json
@@ -13,6 +14,13 @@ import subprocess
 import sys
 import tempfile
 import warnings
+
+
+PASSPHRASE_FILE = "BIOFOLDER_PASSPHRASE_FILE"
+PASSPHRASE_V1 = b"biofolder-passphrase-v1\n"
+SALT_BYTES = 16
+MAX_PHRASE = 4096
+MAX_RECORD = 1024 * 1024
 
 
 class AccessError(Exception):
@@ -77,17 +85,30 @@ def location(root, service, create):
     return folder / f"{project}-{service}.fernet", "biofolder:" + project
 
 
+def private_bytes(path, limit):
+    """Check the actual descriptor before reading. Never wait on a FIFO."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                or stat.S_IMODE(info.st_mode) not in (0o400, 0o600) or info.st_nlink != 1):
+            raise AccessError("Expected a private, user-owned regular file (0400 or 0600).")
+        data = stream.read(limit + 1)
+        if len(data) > limit:
+            raise AccessError("Private file exceeds the size limit.")
+        return data
+
+
 def read_record(path):
     try:
-        info = path.lstat()
+        return private_bytes(path, MAX_RECORD)
     except FileNotFoundError:
         return None
-    if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-        raise AccessError("Expected a private, user-owned regular file with mode 0600.")
-    return path.read_bytes()
 
 
 def write_record(path, ciphertext):
+    if len(ciphertext) > MAX_RECORD:
+        raise AccessError("Encrypted record exceeds the size limit.")
     # The temporary file is also encrypted and private. Keep the old record on failure.
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
         temp = Path(stream.name)
@@ -100,12 +121,122 @@ def write_record(path, ciphertext):
             temp.unlink(missing_ok=True)
 
 
-def prompt(label):
+def prompt(label, field="Secret"):
     with warnings.catch_warnings():
         warnings.simplefilter("error", getpass.GetPassWarning)
-        value = getpass.getpass(f"{label}\nSecret (hidden): ")
-    if not value.strip() or "\x00" in value:
-        raise AccessError("No usable secret entered. Nothing saved.")
+        value = getpass.getpass(f"{label}\n{field} (hidden): ")
+    if not value.strip() or any(c in value for c in "\x00\r\n"):
+        raise AccessError("Expected a nonempty, single-line value.")
+    return value
+
+
+def unlock_phrase(root, store):
+    """Only a terminal or a site-provided file can supply the passphrase."""
+    if PASSPHRASE_FILE not in os.environ:
+        if not sys.stdin.isatty():
+            raise AccessError(f"No terminal. Arrange a private {PASSPHRASE_FILE} for this job.")
+        return prompt("Unlock this run's credential", "Passphrase").encode()
+    path = Path(os.environ[PASSPHRASE_FILE])
+    resolved = path.resolve()
+    if (not path.is_absolute() or resolved.is_relative_to(root)
+            or resolved.is_relative_to(store.resolve())):
+        raise AccessError("Use an absolute passphrase file outside the project and secret store.")
+    try:
+        phrase = private_bytes(path, MAX_PHRASE + 2)  # Allow a trailing CRLF.
+    except OSError:
+        raise AccessError("Cannot open the private job passphrase file.") from None
+    if phrase.endswith(b"\n"):
+        phrase = phrase[:-1].removesuffix(b"\r")
+    if len(phrase) > MAX_PHRASE or not phrase.strip() or any(c in phrase for c in (b"\0", b"\r", b"\n")):
+        raise AccessError("Expected a single nonempty passphrase line.")
+    return phrase
+
+
+def passphrase_cipher(phrase, salt):
+    from cryptography.exceptions import UnsupportedAlgorithm
+    from cryptography.fernet import Fernet
+    try:
+        from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
+        # Fixed RFC 9106 low-memory profile. Never take cost parameters from the file.
+        kdf = Argon2id(salt=salt, length=32, iterations=3, lanes=4, memory_cost=65536)
+        return Fernet(base64.urlsafe_b64encode(kdf.derive(phrase)))
+    except (ImportError, UnsupportedAlgorithm):
+        raise AccessError("HPC mode needs cryptography>=44 with Argon2id support.") from None
+
+
+def keyring_cipher(account, service, create):
+    from cryptography.fernet import Fernet
+    try:
+        store = native_keyring()
+        key = store.get_password(account, service)
+        if key is None:
+            if not create:
+                raise AccessError("Key unavailable. Unlock the original keyring. Nothing changed.")
+            key = Fernet.generate_key().decode("ascii")
+            store.set_password(account, service, key)
+        return Fernet(key.encode("ascii"))
+    except AccessError:
+        raise
+    except ImportError:
+        raise AccessError("Install keyring for desktop credentials or enroll with --backend passphrase.") from None
+    except Exception:
+        raise AccessError("Unlock macOS Keychain or Linux Secret Service, or use native login.") from None
+
+
+def store_secret(path, account, service, binding, value, use_phrase):
+    import fcntl
+
+    payload = json.dumps([binding, value]).encode()
+    if use_phrase:
+        phrase = prompt("Choose a strong, unique passphrase", "Passphrase")
+        if phrase == value or len(phrase.strip()) < 16 or len(phrase.encode()) > MAX_PHRASE:
+            raise AccessError("Use a separate passphrase of at least 16 characters, up to 4096 bytes.")
+        if prompt("Repeat the passphrase", "Confirm passphrase") != phrase:
+            raise AccessError("Passphrases differ. Nothing saved.")
+        salt = os.urandom(SALT_BYTES)
+        cipher = passphrase_cipher(phrase.encode(), salt)
+        encrypted = PASSPHRASE_V1 + salt + cipher.encrypt(payload)
+
+    # Serialize writers with a writable lock file for network filesystems.
+    # Readers see a complete record via atomic rename and need no write access.
+    lock = os.open(path.parent.parent / ".secrets.lock",
+                   os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        record = read_record(path)
+        if record is not None and record.startswith(PASSPHRASE_V1) != use_phrase:
+            raise AccessError("Different storage backend. Keep the existing record and use a new service name.")
+        if not use_phrase:
+            cipher = keyring_cipher(account, service, create=record is None)
+            encrypted = cipher.encrypt(payload)
+        write_record(path, encrypted)
+    finally:
+        os.close(lock)
+
+
+def load_secret(root, path, account, service, binding):
+    from cryptography.fernet import InvalidToken
+
+    record = read_record(path)
+    if record is None:
+        raise AccessError("No saved secret. Ask the user to run set-secret privately.")
+    if record.startswith(PASSPHRASE_V1):
+        start = len(PASSPHRASE_V1)
+        if len(record) <= start + SALT_BYTES:
+            raise AccessError("Incomplete passphrase record.")
+        salt = record[start:start + SALT_BYTES]
+        record = record[start + SALT_BYTES:]
+        cipher = passphrase_cipher(unlock_phrase(root, path.parent), salt)
+    else:
+        if not record.startswith(b"gA"):
+            raise AccessError("Unrecognized secret record.")
+        cipher = keyring_cipher(account, service, create=False)
+    try:
+        saved_binding, value = json.loads(cipher.decrypt(record))
+    except (InvalidToken, ValueError):
+        raise AccessError("Cannot authenticate the saved record. No command started.") from None
+    if saved_binding != binding:
+        raise AccessError("The credential target changed. Review it and run set-secret again.")
     return value
 
 
@@ -115,56 +246,28 @@ def run(root, args):
         raise AccessError("Use set-secret SERVICE or with-secret SERVICE -- COMMAND [ARGS...].")
     action, service, *cmd = args
     saving = action == "set"
-    if saving and (cmd or not sys.stdin.isatty()):
-        raise AccessError("Run set-secret SERVICE manually. Never pass a secret as an argument or pipe.")
+    use_phrase = saving and cmd == ["--backend", "passphrase"]
+    if saving and ((cmd and not use_phrase) or not sys.stdin.isatty()):
+        raise AccessError("Run set-secret SERVICE [--backend passphrase] privately in a terminal.")
     if cmd[:1] == ["--"]:
         cmd = cmd[1:]
     name, command, program = settings(root, service)
     if not saving and cmd[:1] != [command]:
         raise AccessError("Supply the exact command named in config/access.yaml after --.")
 
-    import fcntl
-    from cryptography.fernet import Fernet, InvalidToken
-
     path, account = location(root, service, saving)
     binding = [str(root), service, name, program, os.path.realpath(program)]
     if saving:
         value = prompt(f"Set or replace {service} for {program} via {name} in {root}")
-    # Serialize first enrollment and rotation so two setters cannot overwrite a key.
-    lock = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX if saving else fcntl.LOCK_SH)
-        record = read_record(path)
-        if record is None and not saving:
-            raise AccessError("No saved secret. Ask the user to run set-secret privately.")
-        try:
-            store = native_keyring()
-            key = store.get_password(account, service)
-            if key is None:
-                if record is not None:
-                    raise AccessError("Key unavailable. Unlock the original keyring. Nothing changed.")
-                key = Fernet.generate_key().decode("ascii")
-                store.set_password(account, service, key)
-        except (AccessError, ImportError):
-            raise
-        except Exception:
-            raise AccessError("Unlock macOS Keychain or Linux Secret Service, or use native login.") from None
-        cipher = Fernet(key.encode("ascii"))
-        if saving:
-            write_record(path, cipher.encrypt(json.dumps([binding, value]).encode()))
-            print(f"Saved encrypted secret for {service} at {path}")
-            return 0
-        try:
-            saved_binding, value = json.loads(cipher.decrypt(record))
-        except (InvalidToken, ValueError):
-            raise AccessError("Cannot authenticate the saved record. No command started.") from None
-        if saved_binding != binding:
-            raise AccessError("The credential target changed. Review it and run set-secret again.")
-    finally:
-        os.close(lock)
+        store_secret(path, account, service, binding, value, use_phrase)
+        print(f"Saved encrypted secret for {service} at {path}")
+        return 0
 
-    # No shell, expansion, temporary plaintext, or mutation of the parent environment.
-    child = subprocess.run([program, *cmd[1:]], env={**os.environ, name: value}, check=False)
+    value = load_secret(root, path, account, service, binding)
+    env = os.environ.copy()
+    env.pop(PASSPHRASE_FILE, None)
+    env[name] = value
+    child = subprocess.run([program, *cmd[1:]], env=env, check=False)
     return child.returncode if child.returncode >= 0 else 128 - child.returncode
 
 
@@ -177,7 +280,7 @@ def main():
     except AccessError as error:
         message = str(error)
     except ImportError:
-        message = "Install PyYAML, cryptography and keyring in the project environment."
+        message = "Install PyYAML and cryptography in the project environment."
     except (KeyboardInterrupt, EOFError, getpass.GetPassWarning):
         message = "Cancelled or hidden terminal input unavailable."
     except Exception:
