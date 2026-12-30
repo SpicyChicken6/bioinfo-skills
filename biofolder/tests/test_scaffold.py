@@ -131,6 +131,7 @@ class ScaffoldTests(unittest.TestCase):
         self.assertFalse((task / "agent/docs/runs").exists())
         for folder in ("figures", "tables", "logs"):
             self.assertFalse(any(path.is_dir() for path in (task / "agent" / folder).iterdir()))
+        self.assertFalse((self.root / "config/access.yaml").exists())
         self.assertFalse((self.root / "config/environment.yaml").exists())
         self.assertFalse((self.root / "config/plotting.yaml").exists())
         self.assertFalse((self.root / "docs/methods.md").exists())

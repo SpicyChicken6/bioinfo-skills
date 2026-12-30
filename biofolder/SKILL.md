@@ -40,8 +40,10 @@ and [project wiki requests](assets/AGENTS.md#project-wiki).
 - For requested moves, check downstream dependencies, update references and
   verify affected workflows.
 - Use the [methods](assets/task-methods.md), [decision](assets/decisions.md)
-  and [plotting](assets/plotting.yaml) templates as needed. Provide the
-  [human review template](assets/task-review.md) on request.
+  and [plotting](assets/plotting.yaml) templates as needed. Adapt the
+  [access template](assets/access.yaml) only when a project needs service
+  references. Provide the [human review template](assets/task-review.md)
+  on request.
 
 ## Update source
 

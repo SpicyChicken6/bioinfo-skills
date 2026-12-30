@@ -115,7 +115,8 @@ class RunTests(unittest.TestCase):
         task = self.create_task()
         module = task.parents[1]
         for path in (
-            self.root / "config/environment.yaml", self.root / "config/plotting.yaml",
+            self.root / "config/access.yaml", self.root / "config/environment.yaml",
+            self.root / "config/plotting.yaml",
             module / "docs/methods.md", module / "docs/decisions.md",
             task / "agent/docs/methods.md", task / "agent/docs/review.md",
             task / "agent/docs/decisions.md", task / "manual/code/analysis.R",

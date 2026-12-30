@@ -1,0 +1,19 @@
+# Optional config/access.yaml. Copy only the entries you need.
+# Keep only shareable references here. Never include passwords, token values,
+# private keys or signed URLs. Biofolder does not load this file or sign you in.
+
+cloudflare:
+  url: https://dash.cloudflare.com
+  purpose: Project wiki deployment
+  # For interactive use, Wrangler can sign in with "wrangler login --use-keyring".
+  # For automation, supply this variable through the job's secret store.
+  token_env: CLOUDFLARE_API_TOKEN
+
+hpc:
+  host: cluster.example.edu
+  username_env: HPC_USERNAME  # Variable name for a connection script
+  authentication: ssh_key    # SSH handles the key outside the project
+
+storage:
+  provider: OneDrive
+  rclone_remote: research-drive  # Existing remote name for sync-results --remote

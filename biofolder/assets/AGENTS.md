@@ -76,6 +76,11 @@ project root. Use the existing numbered task folder name for `<task>`.
 - Respect project constraints and site policies. Verify tools, packages and
   data access on the target system. Use `config/environment.yaml` only for
   runtime settings missing elsewhere, such as image pins, mounts or resources.
+- Use `config/access.yaml` only for shareable endpoints, login methods,
+  remote names and variable names. This optional file does not load secrets.
+  Reuse the tool's login or let a configured secret manager supply credentials
+  at runtime. If needed, ask the user to sign in privately. Keep secrets out
+  of project files, command arguments, Git, logs and reports.
 - Default to shared Pixi with Python, R, JupyterLab and kernels. Reuse
   `pixi.toml` or `pyproject.toml`. Track the manifest and `pixi.lock`, enforce
   the lock and ignore `.pixi/`. Isolate incompatible dependencies.

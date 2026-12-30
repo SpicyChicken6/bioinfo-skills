@@ -11,6 +11,7 @@ project/                              # Omit Pixi files for container-only proje
 │   ├── biofolder-wiki/                # Optional local wiki tools and starter files
 │   └── biofolder.py                   # Module, task, run and result sync commands
 ├── config/                            # Shared configuration without credentials
+│   ├── access.yaml                    # Optional service endpoints and credential references
 │   ├── environment.yaml               # Optional runtime settings such as image pins and mounts
 │   └── plotting.yaml                  # Optional group colors and reference plots
 ├── data/                              # Inputs and datasets shared across modules
