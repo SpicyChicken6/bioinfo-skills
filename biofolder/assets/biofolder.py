@@ -14,6 +14,10 @@ WORKSPACE_DIRS = (
     "figures", "tables", "docs", "logs",
 )
 NUMBERED = re.compile(r"^(\d+)-(.+)$")
+# Treat case variants as occupied even when a project moves between filesystems.
+RUN_NUMBERED = re.compile(r"run-([0-9]+)", re.IGNORECASE)
+RUN_OUTPUT_DIRS = ("figures", "tables", "logs")
+RUN_CATEGORIES = ("docs/runs", *RUN_OUTPUT_DIRS, "code", "data/interim", "data/processed", "results")
 
 # Keep in sync with task-methods.md; embed it so the installed helper is standalone.
 TASK_METHODS_TEMPLATE = """# Methods: <task name>
@@ -67,17 +71,18 @@ with their parameters and place in the processing sequence.
 
 ## Reproduction and outputs
 
-- Code/notebook links, execution commands and working directory, run/version,
+- Code/notebook links, execution commands and working directory, exact run ID,
   lockfile or pinned image reference, and random seeds where applicable.
 - Output paths, what they contain, and their processing state/units for reuse.
 - Validation criteria and observed results, with links to evidence.
 
 ## Run summary and caveats
 
-After each agent run on this task, including partial or failed runs, append a
-concise dated entry before the final response. Preserve earlier entries and
-carry forward relevant unresolved caveats; link evidence when marking them
-resolved or superseded. Link this record from the final response.
+Append a dated entry for each analysis attempt, including partial or failed
+runs. For a resumption, use the same run ID and explain what continued. Link
+the exact outputs and any applicable decision records. Preserve earlier
+entries and unresolved caveats. Cite evidence for resolutions and link this
+record in the final response.
 
 ### <YYYY-MM-DD> — <exact run ID>
 
@@ -167,13 +172,18 @@ def add_module(root, name):
     return path, existed
 
 
-def infer_module(root):
-    # Path.cwd() alone loses the module when invoked through a named Pixi task.
-    caller = Path(os.environ.get("INIT_CWD") or Path.cwd()).resolve()
+def caller_parts(root):
+    # Pixi runs tasks from the root. Keep the original path so a symlinked
+    # module or task can be rejected instead of silently selecting its target.
+    caller = Path(os.path.abspath(os.environ.get("INIT_CWD") or Path.cwd()))
     try:
-        parts = caller.relative_to(root / "modules").parts
+        return caller.relative_to(root / "modules").parts
     except ValueError:
-        parts = ()
+        return ()
+
+
+def infer_module(root):
+    parts = caller_parts(root)
     if not parts:
         raise ValueError("Supply <module> <task> from the project root or just <task> inside a module.")
     return parts[0]
@@ -214,6 +224,87 @@ def add_task(root, module, name):
         TASK_METHODS_TEMPLATE.replace("<task name>", name, 1),
     )
     return task, False
+
+
+def check_directory_chain(root, path):
+    """Check existing ancestors before writing or scanning run directories."""
+    current = root
+    for part in path.relative_to(root).parts:
+        current = current / part
+        if current.is_symlink() or (current.exists() and not current.is_dir()):
+            raise ValueError(f"Expected a directory, not a symbolic link or file: {current}")
+
+
+def existing_task(root, module, name):
+    normalized = slug(name)
+    tasks = module_path(root, module) / "tasks"
+    check_directory_chain(root, tasks)
+    if not tasks.is_dir():
+        raise ValueError(f"No existing task directory: {tasks}")
+    exact = tasks / name
+    if exact.is_symlink() or exact.exists():
+        selected = exact
+    else:
+        matches = []
+        for candidate in tasks.iterdir():
+            match = NUMBERED.fullmatch(candidate.name)
+            if ((candidate.is_symlink() or candidate.is_dir())
+                    and (candidate.name == normalized or (match and match[2] == normalized))):
+                matches.append(candidate)
+        if not matches:
+            raise ValueError(f"No task matching '{name}' in {tasks}.")
+        if len(matches) > 1:
+            raise ValueError(f"Ambiguous task '{name}' in {tasks}. Use its full folder name.")
+        selected = matches[0]
+    check_directory_chain(root, selected)
+    return selected
+
+
+def run_context(root, names):
+    if len(names) == 2:
+        return names
+    parts = caller_parts(root)
+    if len(names) == 1 and parts:
+        return parts[0], names[0]
+    if not names and len(parts) >= 3 and parts[1] == "tasks":
+        return parts[0], parts[2]
+    raise ValueError("Supply MODULE TASK from the root, TASK inside a module, or no names inside a task.")
+
+
+def add_run(root, module, name):
+    task = existing_task(root, module, name)
+    agent = task / "agent"
+    # Check every category before writing, including optional and legacy paths.
+    highest = 0
+    for relative in RUN_CATEGORIES:
+        category = agent / relative
+        check_directory_chain(root, category)
+        if category.is_dir():
+            for entry in category.iterdir():
+                match = RUN_NUMBERED.fullmatch(entry.name)
+                if match:
+                    highest = max(highest, int(match[1]))
+    directory(agent)
+    docs = directory(agent / "docs")
+    runs = directory(docs / "runs")
+    outputs = [directory(agent / relative) for relative in RUN_OUTPUT_DIRS]
+    # Atomic reservation gives simultaneous callers different IDs. A partial setup
+    # keeps its reservation, so a later call cannot reuse or overwrite its output.
+    number = highest + 1
+    while True:
+        run_id = f"run-{number:03d}"
+        run = runs / run_id
+        try:
+            run.mkdir()
+            break
+        except FileExistsError:
+            number += 1
+    write_missing(run / ".gitkeep", "")
+    for parent in outputs:
+        output = parent / run_id
+        output.mkdir()
+        write_missing(output / ".gitkeep", "")
+    return run, False
 
 
 def sync_results(root, remote, destination, module=None, upload=False):
@@ -288,6 +379,11 @@ def main():
     module.add_argument("name")
     task = commands.add_parser("task", help="Create the next numbered task; infer the module when inside one.")
     task.add_argument("names", nargs="+", metavar="NAME", help="TASK, or MODULE TASK from the project root")
+    run = commands.add_parser(
+        "run", aliases=["add-run"], help="Reserve the next run for an existing task."
+    )
+    run.add_argument("names", nargs="*", metavar="NAME",
+                     help="MODULE TASK, TASK inside a module, or no names inside a task")
     sync = commands.add_parser("sync-results", help="Preview or upload manual results with rclone.")
     sync.add_argument("--remote", required=True, help="Configured rclone remote name, with optional trailing colon")
     sync.add_argument("--destination", required=True, help="Destination folder on the remote; quote spaces")
@@ -302,6 +398,8 @@ def main():
             return sync_results(root, args.remote, args.destination, args.module, args.upload)
         if args.command == "module":
             path, existed = add_module(root, args.name)
+        elif args.command in ("run", "add-run"):
+            path, existed = add_run(root, *run_context(root, args.names))
         else:
             if len(args.names) not in (1, 2):
                 raise ValueError("Supply TASK inside a module, or MODULE TASK from the project root.")

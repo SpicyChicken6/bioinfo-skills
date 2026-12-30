@@ -24,18 +24,35 @@ READMEs. Follow the user's scope and existing project conventions.
   applicable, including parameters, formulas, reference factors, axes, groups,
   resulting scale and observed checks. Mark unknown and planned steps explicitly.
 - Keep routine explanations in the methods record. Create a task's
-  `agent/docs/decisions.md` only when a choice materially affects its design,
-  execution or interpretation. Record the choice, alternatives, rationale
-  and trade-offs. Link the decision from the relevant method.
+  `agent/docs/decisions.md` only for major choices that affect its design,
+  execution or interpretation. Link decisions from the relevant methods.
 - Create `modules/<module>/docs/` only for material shared by multiple tasks.
   Use `methods.md` for common procedures and `decisions.md` for shared choices.
   Create each file only when needed and link it from the module README and
   affected task methods. Keep task-specific settings, deviations and run
   summaries in each task's own methods record.
-- Number new analysis attempts within each task, starting at `run-001`.
-  Use the same run ID under `agent/figures/`, `agent/tables/` and `agent/logs/`
-  for the outputs that attempt produces. Preserve earlier outputs. Link
-  accepted files in **Output** using their exact run paths.
+- Review the task and module decision records before dependent work. For
+  each major decision, record the proposal, rationale, alternatives and
+  trade-offs as **Pending human review**. Ask for explicit human approval
+  before applying it. Continue work that does not depend on the decision.
+- Record the human response, date and source in `decisions.md`. An explicit
+  user instruction or existing human approval covering the same choice is
+  sufficient. Never self-approve or infer approval from silence. Reopen
+  materially changed proposals for review.
+
+## Analysis runs
+
+- Before each new analysis attempt on an existing task, reserve a run with
+  `pixi run --locked add-run <module> <task>` or
+  `python3 scripts/biofolder.py run <module> <task>` from the project root.
+  The command reserves output directories. A run ID does not imply approval.
+- Use a new ID when inputs, parameters or methods change or when rerunning
+  a completed analysis. Resume an unchanged, incomplete attempt under its
+  existing ID. Planning, inspection and report edits using existing results
+  need no reservation.
+- Use the assigned `run-NNN` under `agent/figures/`, `agent/tables/`,
+  `agent/logs/` and `agent/docs/runs/` for optional reports. Keep earlier
+  results intact. Link accepted files in **Output** by their exact run paths.
 - Update methods when inputs or procedures change. Before responding after
   each run, even a partial or failed one, append a dated summary with run ID,
   command, revision, environment and input versions, outcomes, output links,

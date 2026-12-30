@@ -4,7 +4,7 @@ Portable skills for bioinformatics and research, usable by Codex and Claude Code
 
 | Skill | Purpose |
 | --- | --- |
-| [biofolder](biofolder/SKILL.md) | Organize tasks, set up Git and reproducible environments, document methods and sync manual results. |
+| [biofolder](biofolder/SKILL.md) | Organize tasks, version outputs by run, set up reproducible environments, document methods and sync manual results. |
 | [research-diagrams](research-diagrams/SKILL.md) | Draw project dependency graphs, methods flowcharts and data flow maps for reports, papers and slides. |
 | [project-wiki](project-wiki/SKILL.md) | Create and update offline Quarto research reports or check which findings need review. |
 | [devfolder](devfolder/SKILL.md) | Start software projects with Pixi, a lightweight monorepo, UI design guidance, and a visual development plan. Set up branch-only agent files and worktree cleanup when needed. |
@@ -51,6 +51,17 @@ pixi run --locked add-task enrichment
 ```
 
 Modules are unnumbered. Tasks receive the next number within their module.
+
+To [reserve a new analysis run](biofolder/references/scaffold-commands.md#reserve-an-analysis-run)
+for an existing task, run this from the project root.
+
+```bash
+pixi run --locked add-run transcriptomics 01-differential-expression
+```
+
+Each call creates matching `run-NNN/` folders for figures, tables, logs and
+optional reports without executing an analysis. Each task keeps one methods
+record across runs. Major decisions require human approval before implementation.
 
 Upload manual results with the [result sync command](biofolder/references/sync-results.md):
 

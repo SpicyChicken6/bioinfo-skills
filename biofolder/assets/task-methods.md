@@ -49,17 +49,18 @@ with their parameters and place in the processing sequence.
 
 ## Reproduction and outputs
 
-- Code/notebook links, execution commands and working directory, run/version,
+- Code/notebook links, execution commands and working directory, exact run ID,
   lockfile or pinned image reference, and random seeds where applicable.
 - Output paths, what they contain, and their processing state/units for reuse.
 - Validation criteria and observed results, with links to evidence.
 
 ## Run summary and caveats
 
-After each agent run on this task, including partial or failed runs, append a
-concise dated entry before the final response. Preserve earlier entries and
-carry forward relevant unresolved caveats; link evidence when marking them
-resolved or superseded. Link this record from the final response.
+Append a dated entry for each analysis attempt, including partial or failed
+runs. For a resumption, use the same run ID and explain what continued. Link
+the exact outputs and any applicable decision records. Preserve earlier
+entries and unresolved caveats. Cite evidence for resolutions and link this
+record in the final response.
 
 ### <YYYY-MM-DD> — <exact run ID>
 

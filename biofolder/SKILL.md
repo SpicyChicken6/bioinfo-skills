@@ -66,19 +66,31 @@ separate from initialization unless requested.
   upstream processing and executed steps. Follow the
   [analysis rules](assets/AGENTS.md#analysis-and-execution) for standard
   workflows, diagnostics and justified deviations.
-- Keep routine rationale in the methods record. Create `agent/docs/decisions.md`
-  only for choices that materially affect the task. Record the choice,
-  alternatives, rationale and trade-offs.
+- Keep routine rationale in the methods record. Use `agent/docs/decisions.md`
+  for major choices that affect the task's design, execution or interpretation.
 - When multiple tasks share a procedure or decision, document it once in
   `modules/<module>/docs/methods.md` or `modules/<module>/docs/decisions.md`.
   Create only the file needed and link it from the affected tasks.
-- Each task can have multiple [analysis runs](references/project-layout.md#analysis-runs).
-  Keep outputs separate by run ID. Append dated summaries, checks, caveats
-  and follow-ups to the task's methods record, including partial and failed
-  attempts. Preserve earlier entries and link the record in the response.
+- Check both task and module decisions before acting. For a major choice,
+  [record the proposal](assets/decisions.md) and obtain explicit human
+  approval before implementing it. Record the review outcome. Reuse an
+  existing human decision that covers the proposal.
 - For requested moves, check affected consumers, update references and verify
   them. Document the original path, reason and replacement for archived work.
   Follow the [Git rules](assets/AGENTS.md#git) for session checkpoints.
+
+## Analysis runs
+
+Before a new attempt on an existing task, [reserve a run](references/scaffold-commands.md#reserve-an-analysis-run)
+with `pixi run --locked add-run <module> <task>` or
+`python3 scripts/biofolder.py run <module> <task>`. Each call creates a new
+run ID. Keep the same ID when resuming an unchanged, incomplete attempt.
+Skip reservation for planning or reporting on existing results.
+
+Use the [matching output folders](references/project-layout.md#analysis-runs).
+After each attempt, including partial or failed runs, append a dated summary
+with the ID, checks, caveats and follow-ups to the task's methods record.
+Preserve earlier entries and link the record in the response.
 
 ## Sync results
 

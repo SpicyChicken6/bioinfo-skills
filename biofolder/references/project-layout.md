@@ -15,7 +15,7 @@ project/
 ├── .gitignore
 ├── scripts/
 │   ├── biofolder-wiki/                # Optional local wiki tools and starter files
-│   └── biofolder.py                   # Module, task and result sync commands
+│   └── biofolder.py                   # Module, task, run and result sync commands
 ├── config/                            # Shared configuration without credentials
 │   ├── environment.yaml               # Optional runtime settings such as image pins and mounts
 │   └── plotting.yaml                  # Optional group colors and reference plots
@@ -64,9 +64,10 @@ project/
 │   │       │       │   ├── methods.md   # One per task, includes all run summaries
 │   │       │       │   ├── decisions.md # Optional, for significant task decisions
 │   │       │       │   ├── review.md    # Optional human review and next steps
-│   │       │       │   └── runs/        # Optional supporting reports
+│   │       │       │   └── runs/        # One reservation per attempt
+│   │       │       │       ├── run-001/
 │   │       │       │       └── run-002/
-│   │       │       │           └── report.md
+│   │       │       │           └── report.md  # Optional supporting report
 │   │       │       └── logs/
 │   │       │           ├── run-001/
 │   │       │           └── run-002/
@@ -74,6 +75,7 @@ project/
 │   │           ├── README.md
 │   │           └── agent/             # Abbreviated here
 │   │               ├── docs/methods.md
+│   │               ├── docs/runs/run-001/
 │   │               ├── figures/run-001/
 │   │               ├── tables/run-001/
 │   │               └── logs/run-001/
@@ -119,17 +121,28 @@ under the module's `docs/`. For example, two tasks that use the same sample
 matching procedure can link to `modules/transcriptomics/docs/methods.md`.
 Each task keeps its own inputs, settings, deviations and run summaries.
 
+For a major task or module decision, use the [decision template](../assets/decisions.md).
+Obtain explicit human approval before applying the proposal and record the
+outcome in the same file. A human can approve directly in conversation or
+in an existing review. Keep human-written `review.md` intact.
+
 ## Analysis runs
 
-New tasks start with no runs. Number attempts independently within each task
-from `run-001`. A rerun after completion or a change in inputs, parameters or
-methods gets a new ID. Resume an unchanged, incomplete attempt with its
-existing ID.
+New tasks start with no runs. [`add-run`](scaffold-commands.md#reserve-an-analysis-run)
+reserves the next ID for one existing task under `agent/docs/runs/` and creates
+matching folders in `agent/figures/`, `agent/tables/` and `agent/logs/`.
+Numbering starts at `run-001` independently for each task. The helper skips
+past the highest ID in these folders and any run-specific code, data or
+legacy `agent/results/` folders. It never fills gaps.
 
-Create run directories only as needed for outputs. Use the same ID for one
-attempt's figures, tables, logs and optional reports. Append each run's
-summary to the task's `agent/docs/methods.md`. Keep previous results intact
-and link accepted artifacts by their exact paths in the task README.
+Reserve a new ID for changed inputs, parameters or methods, or when rerunning
+a completed analysis. Resume an unchanged, incomplete attempt with its
+existing ID. Leave earlier results and unversioned files in place.
+
+Keep common code and inputs shared. Use matching run folders under `agent/code/`,
+`agent/data/interim/` or `agent/data/processed/` only when needed. Append all
+run summaries to the task's single `agent/docs/methods.md`. Link accepted
+artifacts by exact path in the task README.
 
 ## Human work
 
