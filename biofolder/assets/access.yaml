@@ -1,12 +1,13 @@
 # Optional config/access.yaml. Copy only the entries you need.
 # Keep only shareable references here. Never include passwords, token values,
-# private keys or signed URLs. Biofolder does not load this file or sign you in.
+# private keys or signed URLs. Review each command before saving a secret.
 
 cloudflare:
   url: https://dash.cloudflare.com
   purpose: Project wiki deployment
   # For interactive use, Wrangler can sign in with "wrangler login --use-keyring".
-  # For automation, supply this variable through the job's secret store.
+  # Optional secret commands use the executable name and variable name below.
+  command: wrangler
   token_env: CLOUDFLARE_API_TOKEN
 
 hpc:

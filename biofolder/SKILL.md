@@ -17,7 +17,7 @@ description: Organize bioinformatics projects into modules and tasks, set up rep
    sessions can work without Biofolder.
 3. [Choose and verify the environment](references/pixi-environment.md).
    Skip installation for scaffold-only requests.
-4. Install the four [project commands](references/scaffold-commands.md).
+4. Install the four [core commands](references/scaffold-commands.md).
    Create the requested modules and tasks following `AGENTS.md` and the
    [example layout](references/project-layout.md). Reference datasets in place.
 5. Check the layout, links and Git exclusions. Commit the scaffold and
@@ -40,10 +40,11 @@ and [project wiki requests](assets/AGENTS.md#project-wiki).
 - For requested moves, check downstream dependencies, update references and
   verify affected workflows.
 - Use the [methods](assets/task-methods.md), [decision](assets/decisions.md)
-  and [plotting](assets/plotting.yaml) templates as needed. Adapt the
-  [access template](assets/access.yaml) only when a project needs service
-  references. Provide the [human review template](assets/task-review.md)
-  on request.
+  and [plotting](assets/plotting.yaml) templates as needed. Provide the
+  [human review template](assets/task-review.md) on request.
+- Adapt [access.yaml](assets/access.yaml) for service references as needed.
+  Install the [secret commands](references/access.md) only on request.
+  Leave secret entry to the user.
 
 ## Update source
 

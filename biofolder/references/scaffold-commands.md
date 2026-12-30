@@ -3,7 +3,8 @@
 Copy [the helper](../assets/biofolder.py) to `<project>/scripts/biofolder.py`.
 It finds the project root from that location and uses only the Python 3
 standard library for scaffolding. [Result sync](sync-results.md) also needs
-rclone. Set up all four commands during initialization. For upgrades, merge
+rclone. Set up all four commands during initialization. The optional
+[secret commands](access.md) have separate dependencies. For upgrades, merge
 the helper changes and any missing Pixi tasks. Check that the project copy
 supports `run` and leaves `manual/` out of new tasks.
 

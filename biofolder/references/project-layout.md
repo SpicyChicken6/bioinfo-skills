@@ -9,6 +9,7 @@ project/                              # Omit Pixi files for container-only proje
 ├── .gitignore
 ├── scripts/
 │   ├── biofolder-wiki/                # Optional local wiki tools and starter files
+│   ├── biofolder_secrets.py           # Optional encrypted token storage and command access
 │   └── biofolder.py                   # Module, task, run and result sync commands
 ├── config/                            # Shared configuration without credentials
 │   ├── access.yaml                    # Optional service endpoints and credential references
