@@ -155,6 +155,11 @@ def snapshot(report: Path, workflow: dict) -> dict:
             methods = read(folder / "agent/docs/methods.md", key)
             if methods:
                 record(f"run count in {path}", len(RUN.findall(methods)), key)
+                for link in LINK.findall(methods):
+                    name = "".join(link).split("#", 1)[0]
+                    if re.fullmatch(r"runs/run-[0-9]{3,}/report\.md", name):
+                        track(folder / "agent/docs", name, "run report", key)
+                # Older projects kept outcomes and caveats in the methods record.
                 caveats = [s for s in methods.splitlines() if "caveat" in s.lower()]
                 record(f"caveats in {path}", _digest(caveats), key)
 

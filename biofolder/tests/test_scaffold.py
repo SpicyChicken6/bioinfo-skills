@@ -118,8 +118,14 @@ class ScaffoldTests(unittest.TestCase):
             "<task name>", "differential-expression", 1,
         )
         self.assertEqual(methods.read_text(encoding="utf-8"), expected)
-        self.assertIn("[methods and run summaries](agent/docs/methods.md)",
+        self.assertIn("[methods](agent/docs/methods.md)",
                       (task / "README.md").read_text())
+        self.assertIn("## Runs\n", expected)
+        self.assertIn("runs/run-NNN/report.md", expected)
+        self.assertIn("../figures/run-NNN/workflow.svg", expected)
+        self.assertIn("validation criteria", expected)
+        for heading in ("Results", "Agent interpretation", "Caveats", "Run summary"):
+            self.assertNotIn("# " + heading, expected)
         self.assertFalse((task / "agent/docs/decisions.md").exists())
         self.assertFalse((task / "agent/docs/review.md").exists())
         self.assertFalse((task / "agent/docs/runs").exists())

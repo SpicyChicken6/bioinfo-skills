@@ -64,9 +64,10 @@ for an existing task, run this from the project root.
 pixi run --locked add-run transcriptomics 01-differential-expression
 ```
 
-Each call creates matching `run-NNN/` folders for figures, tables, logs and
-optional reports without executing an analysis. Each task keeps one methods
-record across runs. Major decisions require human approval before implementation.
+Each call reserves folders for figures, tables, logs and a run report without
+executing an analysis. The task's `agent/docs/methods.md` records procedures
+and links to `agent/docs/runs/run-NNN/report.md` for each attempt's results,
+interpretation and caveats. Major decisions require human approval before implementation.
 
 Upload manual results with the [result sync command](biofolder/references/sync-results.md):
 

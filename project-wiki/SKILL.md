@@ -13,7 +13,8 @@ edit generated HTML or publish as a side effect.
 ## Inspect the project
 
 Read project instructions, the root README, `docs/workflow.yaml` if present,
-and relevant task READMEs, methods and human reviews. For an existing report,
+and relevant task READMEs, methods, linked run reports and human reviews.
+Older tasks may record results and caveats in `methods.md`. For an existing wiki,
 read its README, Quarto config, extensions, hooks and deployment instructions.
 Preserve its source tree, paths and conventions. Use its own commands in place
 of the bundled commands below. If a render would publish, use a documented

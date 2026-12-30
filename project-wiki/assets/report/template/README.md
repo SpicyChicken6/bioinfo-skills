@@ -13,9 +13,9 @@ any changes or errors without editing files or rendering.
 ## Requested updates
 
 1. From the project root run `pixi run wiki-check`. Review the changes and read
-   the project README, workflow, relevant task READMEs, actual methods and human
-   reviews. Check task README **Output** links for accepted artifacts. A workflow
-   status of done or a more recent run does not establish validation.
+   the project README, workflow, relevant task READMEs, methods, linked run
+   reports and human reviews. Check task README **Output** links for accepted
+   artifacts. A status of done or a more recent run does not establish validation.
 2. Organize results by research question. State what changed, the population,
    effect and uncertainty when known, interpretation, and unresolved limitations.
    Put the evidence next to the claim. Identify the exact task, workspace, run,
@@ -159,8 +159,9 @@ Quality metrics by group. State how the rate was calculated.
 <details>
 <summary>Methods and supplementary evidence</summary>
 
-Cite the input version and relevant checks. For example, see the
-[run record](../../modules/rna/tasks/01-qc/agent/docs/methods.md) for run-003.
+Cite the input version and validation criteria in the
+[methods](../../modules/rna/tasks/01-qc/agent/docs/methods.md) and the checks
+and caveats in the [run report](../../modules/rna/tasks/01-qc/agent/docs/runs/run-003/report.md).
 
 </details>
 ```
@@ -230,7 +231,8 @@ conventions. A check or render alone never edits the appendix.
 
 The local baseline records source fingerprints after a successful render.
 The check compares task status, plans, linked evidence, methods, Output links,
-reviews, run headings, caveat lines and project sources. Map tasks with a
+reviews, run headings, legacy caveat lines and project sources. It tracks
+`runs/run-NNN/report.md` links in task methods. Map tasks with a
 `Workflow ID: rna-qc` line in the task README or a README path in workflow
 notes for downstream warnings. It checks local file inputs relative to `docs/`.
 Uncited raw or large inputs and outputs use size and modification time.

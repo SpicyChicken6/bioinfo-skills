@@ -58,13 +58,14 @@ project/                              # Omit Pixi files for container-only proje
 │   │       │       │   ├── run-001/
 │   │       │       │   └── run-002/
 │   │       │       ├── docs/
-│   │       │       │   ├── methods.md   # One per task, includes all run summaries
+│   │       │       │   ├── methods.md   # Task methods, run settings and report links
 │   │       │       │   ├── decisions.md # Optional, for significant task decisions
 │   │       │       │   ├── review.md    # Optional human review and next steps
 │   │       │       │   └── runs/        # One reservation per attempt
 │   │       │       │       ├── run-001/
+│   │       │       │       │   └── report.md  # Results, checks, interpretation and caveats
 │   │       │       │       └── run-002/
-│   │       │       │           └── report.md  # Optional supporting report
+│   │       │       │           └── report.md
 │   │       │       └── logs/
 │   │       │           ├── run-001/
 │   │       │           └── run-002/
@@ -72,7 +73,7 @@ project/                              # Omit Pixi files for container-only proje
 │   │           ├── README.md
 │   │           └── agent/             # Abbreviated here
 │   │               ├── docs/methods.md
-│   │               ├── docs/runs/run-001/
+│   │               ├── docs/runs/run-001/report.md
 │   │               ├── figures/run-001/
 │   │               ├── tables/run-001/
 │   │               └── logs/run-001/

@@ -44,31 +44,29 @@ project root. Use the existing numbered task folder name for `<task>`.
 | --- | --- |
 | `pixi run --locked add-run <module> <task>` | `python3 scripts/biofolder.py run <module> <task>` |
 
-- Each call creates output folders and assigns a new ID, starting at
-  `run-001` per task. A reservation does not start or authorize the analysis.
-  Use a new ID when inputs, parameters or methods change or when repeating
-  a completed analysis.
-- Resume an unchanged, incomplete attempt under its existing ID. Planning,
-  inspection and reporting on existing results need no reservation.
-- Use matching `run-NNN/` folders under `agent/figures/`, `agent/tables/` and
-  `agent/logs/`. Keep optional reports in `agent/docs/runs/run-NNN/`. Version
-  code and derived data by run only when needed. Preserve earlier results.
-- After each attempt, including partial or failed runs, append a dated entry
-  to `agent/docs/methods.md` with the run ID, command, Git revision,
-  input versions, outcomes, output links, checks, caveats and follow-ups.
-  Separate observations from the agent's interpretation. Preserve earlier
-  entries and unresolved caveats. Cite evidence for resolutions and link
-  the record in the response.
-- For each run, use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
-  to draw a concise workflow from the methods and logs. Show inputs, key
-  steps, branches and outputs. Mark where partial or failed runs stopped.
-  Verify labels and arrows, save a self-contained SVG in
-  `agent/figures/run-NNN/workflow.svg` and embed it in that run's methods
-  entry with descriptive alt text. Update the chart when the run resumes.
-- Record or link each run's exact tool, package and runtime versions
-  (including Python or R), OS and architecture. For Pixi, include the
-  environment name and `pixi.lock` revision. Identify any genome build,
-  annotation release, database and gene set versions, and dataset accessions.
+- Each call reserves folders only, starting at `run-001` per task. It does
+  not authorize analysis. Reserve a new ID for changed inputs, parameters
+  or methods, or a repeat of a completed run. Resume an unchanged, incomplete
+  attempt under its ID. Skip reservations for planning, inspection and reporting.
+- Use matching `run-NNN/` folders under `agent/figures/`, `agent/tables/`
+  and `agent/logs/`. Preserve earlier outputs. Version code and data as needed.
+- In `agent/docs/methods.md`, keep one dated entry per run ID. Record the
+  command or notebook, Git revision, input versions, seeds and deviations.
+  Link the report at `runs/run-NNN/report.md` using the actual ID.
+- For every attempt, including partial or failed runs, write
+  `agent/docs/runs/run-NNN/report.md`. Record status, results, output links
+  and validation outcomes. Separate agent interpretation from observations.
+  Note uncertainty, caveats and follow-ups. Append dated updates on resumption.
+  Preserve history and cite evidence for resolved issues. Link both records
+  in the response.
+- Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
+  to chart each run from methods and logs. Show inputs, steps, branches,
+  outputs and any stopping point. Verify the self-contained SVG and embed
+  `../figures/run-NNN/workflow.svg` in the methods entry with descriptive
+  alt text. Refresh it on resumption.
+- In methods, record or link exact tool, package and runtime versions, OS,
+  architecture, Pixi environment and `pixi.lock` revision or pinned image.
+  Include reference builds, releases and accessions. Flag unknown versions.
 - Link accepted artifacts by exact path under **Output** in the task README.
   Workspace ownership and run order alone do not establish acceptance.
 
@@ -115,9 +113,9 @@ project root. Use the existing numbered task folder name for `<task>`.
 
 ## Methods and decisions
 
-- Before resuming or starting dependent work, read any `agent/docs/review.md`
-  for the relevant tasks, including upstream tasks. Leave human reviews to
-  the user unless asked to edit them.
+- Before resuming or starting dependent work, read relevant run reports and
+  `agent/docs/review.md`, including upstream tasks. Leave reviews to the user
+  unless asked to edit them.
 - Maintain one `agent/docs/methods.md` per task and link it from the
   **Plan** section of the task README. Add a missing record or link when
   working on an older task. Distinguish upstream processing, planned work,
@@ -128,11 +126,11 @@ project root. Use the existing numbered task folder name for `<task>`.
   standard results and diagnostics within scope before adding labeled extensions.
   Cite the workflow and package version in methods. Explain material deviations
   or why an alternative was needed.
-- Record inputs, steps in order, settings, rationale, commands, code, outputs
-  and validation. Identify input versions and scales for each analysis and
-  figure. Describe filtering, missing values, normalization and transformations
-  where relevant, including parameters, formulas, reference factors, axes,
-  groups, resulting scale and observed checks.
+- Record shared methods once per task. Give input versions, units and scales
+  for each analysis and figure. Describe steps in order, including automatic
+  processing, filtering, missing values, normalization and transformations.
+  Include settings, formulas, reference factors, axes, groups, resulting
+  scales and validation criteria where relevant.
 - Use [nature-statistics](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-statistics/SKILL.md)
   when drafting, summarizing or reviewing statistical methods, results and
   figure legends. Check what `n` counts, replication, tests, assumptions,
@@ -143,8 +141,7 @@ project root. Use the existing numbered task folder name for `<task>`.
   the task's methods.
 - For procedures or decisions shared by several tasks, create only the needed
   `methods.md` or `decisions.md` under `modules/<module>/docs/`. Link it from
-  the module README and affected task methods. Keep task settings, deviations
-  and run summaries with each task.
+  the module README and affected task methods.
 - Check task and module decisions before acting. Record each new major
   proposal, scope, rationale, alternatives and trade-offs as **Pending human
   review**. Obtain explicit human approval before applying it. Continue

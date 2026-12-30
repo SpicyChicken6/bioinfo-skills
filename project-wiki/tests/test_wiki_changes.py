@@ -49,6 +49,38 @@ class WikiChangesTests(unittest.TestCase):
         self.assertNotIn("unrelated", diff)
         self.assertEqual(review.read_text(), "private guidance")
 
+    def test_linked_run_report_changes_are_private_and_affect_downstream_tasks(self):
+        run = self.methods.parent / "runs/run-001/report.md"
+        run.parent.mkdir(parents=True)
+        self.methods.write_text(
+            "### 2026-12-04 — run-001\n[Run report](runs/run-001/report.md#checks)\n")
+        run.write_text("Private findings\n")
+        before = self.current()
+        run.write_text("Private findings\nCaveat resolved with supporting evidence\n")
+        after = self.current()
+        diff = "\n".join(changes(before, after))
+        self.assertIn(f"Changed run report {run.relative_to(self.root)}", diff)
+        self.assertIn("integration", diff)
+        self.assertNotIn("unrelated", diff)
+        self.assertNotIn("Private findings", json.dumps([before, after, diff]))
+        self.assertNotIn("run count", diff)
+        run.unlink()
+        self.assertIn(f"Missing run report {run.relative_to(self.root)}",
+                      changes(after, self.current()))
+
+    def test_only_direct_local_run_report_links_are_tracked(self):
+        docs = self.methods.parent
+        other = docs / "runs/run-002/report.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("Unlinked")
+        (docs / "runs/run-001").symlink_to(other.parent, target_is_directory=True)
+        self.methods.write_text(
+            "[Symlink](runs/run-001/report.md)\n"
+            "[Outside](../runs/run-003/report.md)\n"
+            "[Template](runs/run-NNN/report.md)\n"
+            "[Remote](https://example.org/runs/run-004/report.md)\n")
+        self.assertNotIn("run report", json.dumps(self.current()))
+
     def test_citations_outputs_and_sources(self):
         readme = self.task / "README.md"
         readme.write_text("## Output\n\n[Accepted](qc.svg)\n")
