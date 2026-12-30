@@ -45,7 +45,8 @@ python3 ../../scripts/biofolder.py task enrichment
 ## Reserve an analysis run
 
 Run `add-run` once per new attempt on an existing task. Choose one invocation
-based on the current directory. Each call reserves another ID.
+based on the current directory. To resume an unchanged attempt, follow the
+[run rules](../assets/AGENTS.md#analysis-runs).
 
 | Where you are | Pixi | Direct Python |
 | --- | --- | --- |
@@ -61,8 +62,14 @@ The command prints the new `agent/docs/runs/run-NNN` path and creates matching
 directories under `agent/figures/`, `agent/tables/` and `agent/logs/`. Each
 contains a `.gitkeep`. The command reserves space only. It leaves the README,
 methods, decisions, reviews, existing results and human work untouched.
-See [run numbering](project-layout.md#analysis-runs) and the
-[rules for resuming work](../assets/AGENTS.md#analysis-runs).
+
+### Run numbering
+
+Each task has its own sequence. `add-run` checks `docs/runs/`, `figures/`,
+`tables/`, `logs/`, `code/`, `data/interim/`, `data/processed/` and legacy
+`results/` under the task's `agent/` directory. If it finds no run IDs, it
+starts at `run-001`. Otherwise it adds one to the highest number and leaves
+gaps untouched.
 
 ## Module and task defaults
 
