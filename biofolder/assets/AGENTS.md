@@ -9,6 +9,8 @@ applies, use the installed copy or consult its linked instructions.
 
 Use `modules/<module>/tasks/<NN-task>/`. Give each modality or major
 component an unnumbered module. Preserve existing names and task numbers.
+Store shared project settings in `config/` and module-specific settings in
+`modules/<module>/config/`. Reuse existing settings across tasks.
 
 Run these commands from the project root. Choose one column per operation.
 
@@ -22,10 +24,13 @@ Run these commands from the project root. Choose one column per operation.
 - Supply an unnumbered name for a new task. The helper assigns the next
   number, starting at `01` and skipping past gaps. Use the existing folder
   name, including its number, to reserve a run.
-- Start a task with a shared `README.md` and an `agent/` workspace. Check older
-  helpers for automatic `manual/` creation. If needed, scaffold the task by
-  hand. Users can add `manual/` alongside `agent/`. Read it for context and
-  change it only on request.
+- Start each task with a shared `README.md` and an `agent/` workspace. If the
+  helper creates `manual/` automatically, update it before adding tasks.
+  Preserve existing workspaces. Users can add `manual/` alongside `agent/`.
+  Read it for context and change it only on request.
+- Keep task work under `agent/`. Use `code/` and `tests/` for implementation,
+  `data/interim/` for intermediate datasets, `data/processed/` for analysis-ready
+  datasets and `tables/` for tabular outputs.
 - Limit the root `README.md` to project background and research questions.
   In each module README, write a **Description**, list applicable
   **Requirements** and link each task README under **Tasks**. Add the link
@@ -35,7 +40,7 @@ Run these commands from the project root. Choose one column per operation.
   Link accepted artifacts by exact path under **Output**. Workspace ownership
   and run order alone do not establish acceptance.
 
-## Data and settings
+## Data and governance
 
 - Preserve raw inputs and reference them in place. Use the
   [dataset template](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/biofolder/assets/data-README.md)
@@ -47,14 +52,6 @@ Run these commands from the project root. Choose one column per operation.
   Flag missing information and unresolved restrictions. Before sharing
   restricted data externally, verify that the terms permit it and obtain
   explicit human approval.
-- Keep task work under `agent/`. Use `code/` and `tests/` for implementation,
-  `data/interim/` for intermediates, `data/processed/` for analysis-ready
-  datasets and `tables/` for findings.
-- Reuse project settings in `config/` and module settings in
-  `modules/<module>/config/`. Record agreed plotting preferences in
-  `config/plotting.yaml`. Key `palettes` by metadata field and exact group
-  label. Use `plots` only for shared plot types, with optional `color_by`,
-  `style`, project-relative `example_file` or `plotbook_id`.
 - When retiring work, document original paths, reasons and replacements in
   `.archive/YYYY-MM-DD_description/README.md`. Remove active dependencies on
   archived files and verify affected references.
@@ -183,20 +180,28 @@ Keep claims within the evidence.
   and use [nature-reviewer](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-reviewer/SKILL.md)
   for simulated peer review. Keep simulated feedback separate from human reviews.
 
-## Figures and project wiki
+## Figures
 
+- Follow `config/plotting.yaml` when present. Record agreed group colors
+  under `palettes` by metadata field and exact group label. Under `plots`,
+  set `color_by` and `style` as needed for each plot type. Link reference
+  figures with a project-relative `example_file` or `plotbook_id`.
 - Use [nature-figure](https://github.com/Yuan1z0825/nature-skills/blob/main/skills/nature-figure/SKILL.md)
-  to create or review publication figures. Follow project plotting preferences
-  and use [plotbook-reference](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/plotbook-reference/SKILL.md)
+  to create or review publication figures and
+  [plotbook-reference](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/plotbook-reference/SKILL.md)
   for figure examples and code.
 - Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
   for workflow charts and methods diagrams.
-- On request, use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
-  to generate, check or update a Quarto wiki from existing findings. Read
-  local report instructions first. Use `docs/report/` for a new wiki.
-  If the bundled toolkit lacks a compatible project plan, follow existing
-  report conventions or agree on a format with the user. Leave plans intact.
-  Checks are read-only. Render locally without rerunning analyses or publishing.
+
+## Project wiki
+
+On request, use [project-wiki](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/project-wiki/SKILL.md)
+to generate, check or update a Quarto wiki from existing findings. Read
+local report instructions first. Use `docs/report/` for a new wiki.
+
+If the bundled toolkit lacks a compatible project plan, follow existing
+report conventions or agree on a format with the user. Leave plans intact.
+Checks are read-only. Render locally without rerunning analyses or publishing.
 
 ## Git
 

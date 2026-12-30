@@ -109,7 +109,7 @@ records and add entries only when there are datasets to document.
 
 The [plotting example](../assets/plotting.yaml) shows how to reuse group
 colors across plots and reference a volcano plot in `config/plotting.yaml`.
-See [data and settings](../assets/AGENTS.md#data-and-settings) for the fields.
+See [Figures](../assets/AGENTS.md#figures) for the plotting settings.
 
 ## Task and module documentation
 

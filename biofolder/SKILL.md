@@ -32,7 +32,7 @@ publication out of initialization unless requested.
 Follow the project's `AGENTS.md` for routine work. Use the
 [project instructions](assets/AGENTS.md) for gaps, including guidance on
 [runs](assets/AGENTS.md#analysis-runs), [result sync](references/sync-results.md)
-and [project wiki requests](assets/AGENTS.md#figures-and-project-wiki).
+and [project wiki requests](assets/AGENTS.md#project-wiki).
 
 - When upgrading, merge changes to `AGENTS.md` and the
   [helper and commands](references/scaffold-commands.md). Preserve project
