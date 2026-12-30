@@ -13,7 +13,7 @@ Portable skills for bioinformatics and research, usable by Codex and Claude Code
 | [consensus-mcp](consensus-mcp/SKILL.md) | Search academic literature and retrieve full-text excerpts through Consensus MCP or its API. |
 | [semantic-scholar-literature-search](semantic-scholar-literature-search/SKILL.md) | Search the Semantic Scholar API, enrich records, and export literature tables. |
 | [over-representation-analysis](over-representation-analysis/SKILL.md) | Run unranked-gene pathway ORA with GSEApy and MSigDB, including paired plots. |
-| [plotbook-reference](plotbook-reference/SKILL.md) | Download/update the private Plotbook collection and inspect figure images, code, and provenance as references. |
+| [plotbook-reference](plotbook-reference/SKILL.md) | Find and adapt scientific figures through Plotbook MCP, or add and edit library entries on request. |
 
 ## Start a project
 
@@ -115,14 +115,16 @@ or [set up cleanup for finished agent worktrees](devfolder/references/worktree-c
 
 ```text
 Use plotbook-reference to find heatmap examples for these expression data.
-Inspect the images and relevant code, then adapt the design to my data.
-Tell me where Plotbook is downloaded on first use.
+Inspect the previews, reuse guidance and relevant R code, then adapt the
+design to my data.
 ```
 
-The skill requires Python 3.10+, Git, and GitHub access to the private
-[Plotbook repository](https://github.com/SpicyChicken6/plotbook). It clones on first
-use and checks for updates on every invocation, preserving local changes.
-The shared checkout defaults to `~/.local/share/plotbook`
-(`$XDG_DATA_HOME/plotbook` when configured); set `PLOTBOOK_ROOT` to use another
-location. The skill reports the absolute path on first download. Plotbook does
-not need to be running, and its private figures are not bundled in this repository.
+Connect the private [Plotbook MCP server](https://github.com/SpicyChicken6/plotbook/blob/main/docs/mcp.md)
+as `plotbook`. Agents can inspect images, code, example inputs and provenance
+without opening the gallery or cloning the collection on each client. The
+server defaults to read-only. With `--write`, the skill previews requested
+additions and edits before saving them to the connected library.
+
+For reads without MCP, the [Git fallback](plotbook-reference/references/git-fallback.md)
+uses Python 3.10+, Git and private repository access. This repository contains
+the skill and helper only. The collection stays private.
