@@ -1,0 +1,11 @@
+node_modules/
+library/
+work/
+exports/
+.env
+.env.*
+*.tgz
+*.log
+__pycache__/
+*.pyc
+.DS_Store

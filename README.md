@@ -119,12 +119,13 @@ Inspect the previews, reuse guidance and relevant R code, then adapt the
 design to my data.
 ```
 
-Connect the private [Plotbook MCP server](https://github.com/SpicyChicken6/plotbook/blob/main/docs/mcp.md)
-as `plotbook`. Agents can inspect images, code, example inputs and provenance
-without opening the gallery or cloning the collection on each client. The
-server defaults to read-only. With `--write`, the skill previews requested
-additions and edits before saving them to the connected library.
+The skill includes a [Plotbook MCP server](plotbook-reference/references/mcp.md)
+and the same storage and validation code used by the web editor. Connect it
+to a separate local Plotbook library with Node.js 22.12+ and npm. Agents can
+inspect previews, code, example inputs and provenance without opening the
+gallery. The server defaults to read-only. With `--write`, agents can preview
+and save requested changes locally.
 
 For reads without MCP, the [Git fallback](plotbook-reference/references/git-fallback.md)
-uses Python 3.10+, Git and private repository access. This repository contains
-the skill and helper only. The collection stays private.
+uses Python 3.10+, Git and access to the private collection. Catalog records,
+images, archived scripts and example data stay in the private library.

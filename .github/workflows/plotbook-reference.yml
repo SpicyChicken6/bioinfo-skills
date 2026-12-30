@@ -3,12 +3,14 @@ name: Plotbook reference helper
 on:
   pull_request:
     paths:
+      - package.json
       - plotbook-reference/**
       - tests/test_plotbook_reference.py
       - .github/workflows/plotbook-reference.yml
   push:
     branches: [main]
     paths:
+      - package.json
       - plotbook-reference/**
       - tests/test_plotbook_reference.py
       - .github/workflows/plotbook-reference.yml
@@ -31,3 +33,10 @@ jobs:
         with:
           python-version: '3.10'
       - run: python -m unittest discover -s tests -p test_plotbook_reference.py -v
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci --prefix plotbook-reference/mcp --ignore-scripts
+      - run: npm test --prefix plotbook-reference/mcp
+      - run: npm pack --dry-run

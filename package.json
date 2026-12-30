@@ -1,0 +1,13 @@
+{
+  "name": "@spicychicken6/plotbook-core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plotbook's shared file store, validation and categories",
+  "engines": { "node": ">=22.12.0" },
+  "exports": {
+    ".": "./plotbook-reference/mcp/core/store.mjs",
+    "./categories": "./plotbook-reference/mcp/core/categories.mjs",
+    "./analysis-categories": "./plotbook-reference/mcp/core/analysis-categories.mjs"
+  },
+  "files": ["plotbook-reference/mcp/core/*.mjs"]
+}

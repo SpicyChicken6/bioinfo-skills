@@ -1,0 +1,3 @@
+// The editor, CLI and agents use the same plot keys and display names.
+export const CATEGORY_LABELS = {network:'Networks',heatmap:'Heatmaps',sankey:'Sankey',boxplot:'Boxplots',violin:'Violins',point:'Scatterplots',barplot:'Bar charts',pie:'Pie charts',venn:'Venn diagrams',circos:'Circular plots',tree:'Trees',map:'Maps','paper-series':'Tutorial series','云雨图':'Raincloud','流程图':'Flowcharts','面积图':'Area charts','雷达图':'Radar','哑铃图':'Dumbbell','森林图':'Forest plots','旭日图':'Sunburst','游泳图':'Swimmer plots','山脊图':'Ridgelines','维诺图':'Voronoi','折线图':'Line charts','基因组图':'Genome plots','曲线图':'Curves','综合图':'Composite figures','瀑布图':'Waterfalls','词云':'Word clouds','3D图系列':'3D plots'};
+export const categoryLabel = category => CATEGORY_LABELS[category] || category;
