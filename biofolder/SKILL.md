@@ -43,8 +43,9 @@ and [project wiki requests](assets/AGENTS.md#project-wiki).
   and [plotting](assets/plotting.yaml) templates as needed. Provide the
   [human review template](assets/task-review.md) on request.
 - Adapt [access.yaml](assets/access.yaml) for service references as needed.
-  Install the [secret commands](references/access.md) only on request.
-  Leave secret entry to the user.
+  Install [token commands for HTTPS and trusted scripts](references/access.md)
+  only on request. Default to project scope. Leave token entry and approval
+  of shared access to the user.
 
 ## Update source
 

@@ -3,11 +3,10 @@
 # private keys or signed URLs. Review each command before saving a secret.
 
 cloudflare:
-  url: https://dash.cloudflare.com
-  purpose: Project wiki deployment
-  # For interactive use, Wrangler can sign in with "wrangler login --use-keyring".
-  # Optional secret commands use the executable name and variable name below.
-  command: wrangler
+  scope: project  # Change to user to share one token across approved projects.
+  api_base: https://api.cloudflare.com/client/v4
+  # Omit both lines below for direct HTTPS requests only.
+  commands: [python]
   token_env: CLOUDFLARE_API_TOKEN
 
 hpc:

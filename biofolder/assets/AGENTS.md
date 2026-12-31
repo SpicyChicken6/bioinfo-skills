@@ -76,15 +76,18 @@ project root. Use the existing numbered task folder name for `<task>`.
 - Respect project constraints and site policies. Verify tools, packages and
   data access on the target system. Use `config/environment.yaml` only for
   runtime settings missing elsewhere, such as image pins, mounts or resources.
-- Keep only shareable references in optional `config/access.yaml`. Prefer
-  existing logins. If secret tasks are installed, the user runs
-  `pixi run --locked set-secret <service>` privately. On HPC without a keyring,
-  add `--backend passphrase` when saving. For batch jobs, point
-  `BIOFOLDER_PASSPHRASE_FILE` to a private, site-provided passphrase file.
-  For authorized work, verify `command` and `token_env`, then run
-  `pixi run --locked with-secret <service> -- <command> [args]`.
-  If access is missing, ask the user to sign in privately. Never request or
-  print secrets. Keep them out of project files, arguments, logs and reports.
+- Keep only references in `config/access.yaml`. Prefer existing logins.
+  With secret tasks installed, the user runs `pixi run --locked set-secret <service>`
+  privately. Tokens default to this project. For `scope: user`, the user runs
+  `pixi run --locked allow-secret <service>` in each additional trusted project.
+  On HPC without a keyring, add `--backend passphrase` when saving. Batch jobs
+  use `BIOFOLDER_PASSPHRASE_FILE` for the private, site-provided file path.
+- For authorized requests, check `api_base` and use
+  `pixi run --locked api-request <service> GET /path`. For trusted scripts,
+  check the command, script and `token_env` before running
+  `pixi run --locked with-secret <service> -- python scripts/example.py`.
+  Leave grants and token entry to the user. Never request or print secrets.
+  Keep them out of chat, arguments, project files, logs and reports.
 - Default to shared Pixi with Python, R, JupyterLab and kernels. Reuse
   `pixi.toml` or `pyproject.toml`. Track the manifest and `pixi.lock`, enforce
   the lock and ignore `.pixi/`. Isolate incompatible dependencies.

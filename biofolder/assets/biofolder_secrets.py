@@ -2,8 +2,10 @@
 """Optional local token storage for trusted Biofolder projects on macOS and Linux."""
 
 import base64
+from contextlib import contextmanager
 import getpass
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -13,6 +15,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from urllib.parse import unquote, urlsplit
 import warnings
 
 
@@ -21,6 +24,7 @@ PASSPHRASE_V1 = b"biofolder-passphrase-v1\n"
 SALT_BYTES = 16
 MAX_PHRASE = 4096
 MAX_RECORD = 1024 * 1024
+MAX_JSON = 8 * 1024 * 1024
 
 
 class AccessError(Exception):
@@ -36,6 +40,26 @@ def native_keyring():
     else:
         raise AccessError("Use macOS Keychain or Linux Secret Service.")
     return Keyring()
+
+
+def check_path(path):
+    # Keep the request on the configured origin and under its base path.
+    decoded = unquote(path)
+    if (not path.startswith("/") or "//" in path or path.count("/") != decoded.count("/")
+            or re.search(r"[%\\\x00-\x1f\x7f]", decoded)
+            or any(segment in (".", "..") for segment in decoded.split("/"))):
+        raise AccessError("Use a service-relative path without traversal or encoded separators.")
+
+
+def check_base(base):
+    if (not isinstance(base, str)
+            or not re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]+)?(?:/[A-Za-z0-9._~/-]*)?", base)):
+        raise AccessError("Set api_base to an HTTPS origin with an optional base path.")
+    parts = urlsplit(base)
+    if parts.port == 0 or any(not label for label in parts.hostname.split(".")):
+        raise AccessError("Invalid API host or port.")
+    check_path(parts.path or "/")
+    return base.rstrip("/")
 
 
 def settings(root, service):
@@ -58,18 +82,32 @@ def settings(root, service):
     entry = entries.get(service) if isinstance(entries, dict) else None
     if not isinstance(entry, dict):
         raise AccessError("Add this service to config/access.yaml.")
-    name, command = entry.get("token_env"), entry.get("command")
-    if not isinstance(name, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]*_(TOKEN|API_KEY)", name):
+    scope = entry.get("scope", "project")
+    if scope not in ("project", "user"):
+        raise AccessError("Set scope to project or user.")
+    if "command" in entry and "commands" in entry:
+        raise AccessError("Use either command or commands.")
+    commands = [entry["command"]] if "command" in entry else entry.get("commands", [])
+    base = check_base(entry["api_base"]) if "api_base" in entry else None
+    if not isinstance(commands, list) or not (commands or base):
+        raise AccessError("Configure a list of trusted commands or an HTTPS api_base.")
+    name = entry.get("token_env")
+    if (commands or name is not None) and (
+            not isinstance(name, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]*_(TOKEN|API_KEY)", name)):
         raise AccessError("Set token_env to a variable name ending in _TOKEN or _API_KEY.")
-    if not isinstance(command, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", command):
-        raise AccessError("Set command to the trusted executable name in config/access.yaml.")
-    program = shutil.which(command)
-    if not program:
-        raise AccessError("Install the configured command in the active environment first.")
-    return name, command, os.path.abspath(program)
+    programs = {}
+    for command in commands:
+        if (not isinstance(command, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", command)
+                or command in programs):
+            raise AccessError("Use unique executable names in config/access.yaml.")
+        program = shutil.which(command)
+        if not program:
+            raise AccessError("Install the configured command in the active environment first.")
+        programs[command] = [os.path.abspath(program), os.path.realpath(program)]
+    return scope, {"token_env": name, "commands": programs, "api_base": base}
 
 
-def location(root, service, create):
+def location(root, service, create, scope="project"):
     folder = Path.home() / ".config/biofolder/secrets"
     if folder.resolve().is_relative_to(root):
         raise AccessError("Secret storage must be outside the project.")
@@ -81,8 +119,8 @@ def location(root, service, create):
         info = parent.stat()
         if info.st_uid != os.getuid() or info.st_mode & 0o077:
             raise AccessError("Biofolder's private directories must be user-owned and mode 0700.")
-    project = hashlib.sha256(os.fsencode(root)).hexdigest()
-    return folder / f"{project}-{service}.fernet", "biofolder:" + project
+    namespace = "user" if scope == "user" else hashlib.sha256(os.fsencode(root)).hexdigest()
+    return folder / f"{namespace}-{service}.fernet", "biofolder:" + namespace
 
 
 def private_bytes(path, limit):
@@ -183,10 +221,26 @@ def keyring_cipher(account, service, create):
         raise AccessError("Unlock macOS Keychain or Linux Secret Service, or use native login.") from None
 
 
-def store_secret(path, account, service, binding, value, use_phrase):
+@contextmanager
+def writer_lock(path):
+    # A writable lock works on network filesystems. Atomic replacement keeps reads lock-free.
     import fcntl
+    fd = os.open(path.parent.parent / ".secrets.lock",
+                 os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
 
+
+def save_payload(path, cipher, header, binding, value):
     payload = json.dumps([binding, value]).encode()
+    write_record(path, header + cipher.encrypt(payload))
+
+
+def store_secret(path, account, service, binding, value, use_phrase):
+    header = b""
     if use_phrase:
         phrase = prompt("Choose a strong, unique passphrase", "Passphrase")
         if phrase == value or len(phrase.strip()) < 16 or len(phrase.encode()) > MAX_PHRASE:
@@ -195,78 +249,175 @@ def store_secret(path, account, service, binding, value, use_phrase):
             raise AccessError("Passphrases differ. Nothing saved.")
         salt = os.urandom(SALT_BYTES)
         cipher = passphrase_cipher(phrase.encode(), salt)
-        encrypted = PASSPHRASE_V1 + salt + cipher.encrypt(payload)
+        header = PASSPHRASE_V1 + salt
 
-    # Serialize writers with a writable lock file for network filesystems.
-    # Readers see a complete record via atomic rename and need no write access.
-    lock = os.open(path.parent.parent / ".secrets.lock",
-                   os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with writer_lock(path):
         record = read_record(path)
         if record is not None and record.startswith(PASSPHRASE_V1) != use_phrase:
             raise AccessError("Different storage backend. Keep the existing record and use a new service name.")
         if not use_phrase:
             cipher = keyring_cipher(account, service, create=record is None)
-            encrypted = cipher.encrypt(payload)
-        write_record(path, encrypted)
-    finally:
-        os.close(lock)
+        save_payload(path, cipher, header, binding, value)
 
 
-def load_secret(root, path, account, service, binding):
+def load_secret(root, path, account, service):
     from cryptography.fernet import InvalidToken
 
     record = read_record(path)
     if record is None:
-        raise AccessError("No saved secret. Ask the user to run set-secret privately.")
+        raise AccessError("No saved secret in this scope. Ask the user to run set-secret privately.")
+    header = b""
     if record.startswith(PASSPHRASE_V1):
         start = len(PASSPHRASE_V1)
         if len(record) <= start + SALT_BYTES:
             raise AccessError("Incomplete passphrase record.")
-        salt = record[start:start + SALT_BYTES]
-        record = record[start + SALT_BYTES:]
-        cipher = passphrase_cipher(unlock_phrase(root, path.parent), salt)
+        header = record[:start + SALT_BYTES]
+        phrase = unlock_phrase(root, path.parent)
+        cipher = passphrase_cipher(phrase, header[start:])
     else:
         if not record.startswith(b"gA"):
             raise AccessError("Unrecognized secret record.")
         cipher = keyring_cipher(account, service, create=False)
     try:
-        saved_binding, value = json.loads(cipher.decrypt(record))
+        binding, value = json.loads(cipher.decrypt(record[len(header):]))
     except (InvalidToken, ValueError):
         raise AccessError("Cannot authenticate the saved record. No command started.") from None
-    if saved_binding != binding:
-        raise AccessError("The credential target changed. Review it and run set-secret again.")
-    return value
+
+    def save_grants():
+        # Check the snapshot again after the user has reviewed the change.
+        with writer_lock(path):
+            if read_record(path) != record:
+                raise AccessError("Credential changed during approval. Review and retry.")
+            save_payload(path, cipher, header, binding, value)
+
+    return binding, value, save_grants
+
+
+def project_binding(root, service, targets):
+    # Keep the original on-disk format for single-command projects.
+    programs = targets["commands"]
+    if len(programs) == 1 and not targets["api_base"]:
+        return [str(root), service, targets["token_env"], *next(iter(programs.values()))]
+    return [str(root), service, targets]
+
+
+def change_grant(root, binding, targets):
+    grants = binding["grants"]
+    remove = targets is None
+    action = "remove" if remove else "allow"
+    if remove and str(root) not in grants:
+        raise AccessError("No grant for this project.")
+    print(f"Shared credential {binding['service']} in {str(root)!r}")
+    print(json.dumps(grants[str(root)] if remove else targets, indent=2))
+    if input(f"Type {action} to confirm: ") != action:
+        raise AccessError("Cancelled. Nothing changed.")
+    if remove:
+        del grants[str(root)]
+    else:
+        grants[str(root)] = targets
+
+
+def api_request(base, args, value):
+    if not base or len(args) < 2 or args[0] not in ("GET", "POST", "PUT", "PATCH", "DELETE"):
+        raise AccessError("Use api-request SERVICE METHOD /path [--json-stdin] with an HTTPS api_base.")
+    method, target, *options = args
+    if not re.fullmatch(r"[!-~]+", target) or "#" in target or "\\" in target:
+        raise AccessError("Use an encoded relative API path without fragments.")
+    check_path(target.partition("?")[0])
+    body = None
+    headers = {"Authorization": "Bearer " + value, "Accept": "application/json"}
+    if options:
+        if options != ["--json-stdin"] or method == "GET" or sys.stdin.isatty():
+            raise AccessError("Pipe a JSON body to --json-stdin for a write request.")
+        body = sys.stdin.buffer.read(MAX_JSON + 1)
+        if len(body) > MAX_JSON:
+            raise AccessError("JSON body exceeds the size limit.")
+        try:
+            json.loads(body.decode("utf-8"))
+        except ValueError:
+            raise AccessError("Expected a UTF-8 JSON request body.") from None
+        headers["Content-Type"] = "application/json"
+    parts = urlsplit(base)
+    connection = http.client.HTTPSConnection(parts.hostname, port=parts.port, timeout=30)
+    try:
+        connection.request(method, parts.path + target, body=body, headers=headers)
+        response = connection.getresponse()
+        if not 200 <= response.status < 300:
+            raise AccessError(f"API returned HTTP {response.status}. No redirect followed.")
+        data = response.read(MAX_JSON + 1)
+    except (OSError, http.client.HTTPException):
+        raise AccessError("HTTPS request failed. Check the service before retrying.") from None
+    finally:
+        connection.close()
+    if data:
+        if len(data) > MAX_JSON:
+            raise AccessError("API response too large to display.")
+        try:
+            output = json.dumps(json.loads(data), ensure_ascii=False)
+        except ValueError:
+            raise AccessError("Non-JSON API response withheld.") from None
+        if value in output or value.encode() in data:
+            raise AccessError("API response contained the credential and was withheld.")
+        print(output)
+    return 0
 
 
 def run(root, args):
-    if (len(args) < 2 or args[0] not in ("set", "run")
+    if (len(args) < 2 or args[0] not in ("set", "allow", "run", "request")
             or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", args[1])):
-        raise AccessError("Use set-secret SERVICE or with-secret SERVICE -- COMMAND [ARGS...].")
+        raise AccessError("Use set-secret, allow-secret, with-secret or api-request followed by SERVICE.")
     action, service, *cmd = args
-    saving = action == "set"
-    use_phrase = saving and cmd == ["--backend", "passphrase"]
-    if saving and ((cmd and not use_phrase) or not sys.stdin.isatty()):
+    if action == "set" and (cmd not in ([], ["--backend", "passphrase"]) or not sys.stdin.isatty()):
         raise AccessError("Run set-secret SERVICE [--backend passphrase] privately in a terminal.")
-    if cmd[:1] == ["--"]:
-        cmd = cmd[1:]
-    name, command, program = settings(root, service)
-    if not saving and cmd[:1] != [command]:
-        raise AccessError("Supply the exact command named in config/access.yaml after --.")
+    if action == "allow" and (cmd not in ([], ["--remove"]) or not sys.stdin.isatty()):
+        raise AccessError("Run allow-secret SERVICE [--remove] privately in a terminal.")
 
-    path, account = location(root, service, saving)
-    binding = [str(root), service, name, program, os.path.realpath(program)]
-    if saving:
-        value = prompt(f"Set or replace {service} for {program} via {name} in {root}")
-        store_secret(path, account, service, binding, value, use_phrase)
+    # Removal must work even if the project config or an executable is gone.
+    removing = action == "allow" and cmd == ["--remove"]
+    scope, targets = ("user", None) if removing else settings(root, service)
+    shared = scope == "user"
+    if action == "allow" and not shared:
+        raise AccessError("allow-secret requires scope: user.")
+    if action == "run":
+        if cmd[:1] == ["--"]:
+            cmd = cmd[1:]
+        if not cmd or cmd[0] not in targets["commands"]:
+            raise AccessError("Supply a trusted command configured in config/access.yaml after --.")
+    if action == "request" and not targets["api_base"]:
+        raise AccessError("Configure an HTTPS api_base for direct requests.")
+
+    path, account = location(root, service, action == "set", scope)
+    if action == "set":
+        binding = project_binding(root, service, targets)
+        if shared:
+            binding = {"scope": "user", "service": service, "grants": {str(root): targets}}
+            print("Shared token. Saving replaces it for this user and resets other project approvals.")
+        value = prompt(f"Set or replace {scope} credential {service} in {str(root)!r}\n{json.dumps(targets)}")
+        store_secret(path, account, service, binding, value, bool(cmd))
         print(f"Saved encrypted secret for {service} at {path}")
         return 0
 
-    value = load_secret(root, path, account, service, binding)
+    binding, value, save_grants = load_secret(root, path, account, service)
+    if shared:
+        if (not isinstance(binding, dict) or binding.get("scope") != "user"
+                or binding.get("service") != service):
+            raise AccessError("Shared credential mismatch.")
+        if action == "allow":
+            change_grant(root, binding, targets)
+            save_grants()
+            print("Project access removed." if removing else "Project access approved.")
+            return 0
+        if binding["grants"].get(str(root)) != targets:
+            raise AccessError("Ask the user to review this project and run allow-secret privately.")
+    elif binding != project_binding(root, service, targets):
+        raise AccessError("The credential target changed. Review it and run set-secret again.")
+
+    if action == "request":
+        return api_request(targets["api_base"], cmd, value)
     env = os.environ.copy()
     env.pop(PASSPHRASE_FILE, None)
-    env[name] = value
+    env[targets["token_env"]] = value
+    program = targets["commands"][cmd[0]][0]
     child = subprocess.run([program, *cmd[1:]], env=env, check=False)
     return child.returncode if child.returncode >= 0 else 128 - child.returncode
 
