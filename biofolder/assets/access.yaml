@@ -1,19 +1,19 @@
-# Optional config/access.yaml. Copy only the entries you need.
-# Keep only shareable references here. Never include passwords, token values,
-# private keys or signed URLs. Review each command before saving a secret.
+# Service references only. Keep passwords, tokens, keys and signed URLs out of Git.
+# Services default to project scope. User scope requires explicit project approval.
 
 cloudflare:
-  scope: project  # Change to user to share one token across approved projects.
+  scope: user  # Use project for a separate token in this project.
   api_base: https://api.cloudflare.com/client/v4
   # Omit both lines below for direct HTTPS requests only.
   commands: [python]
   token_env: CLOUDFLARE_API_TOKEN
 
-hpc:
-  host: cluster.example.edu
-  username_env: HPC_USERNAME  # Variable name for a connection script
-  authentication: ssh_key    # SSH handles the key outside the project
-
-storage:
-  provider: OneDrive
-  rclone_remote: research-drive  # Existing remote name for sync-results --remote
+# Examples for sites with SSH or rclone configured separately.
+# hpc:
+#   host: cluster.example.edu
+#   username_env: HPC_USERNAME
+#   authentication: ssh_key
+#
+# storage:
+#   provider: OneDrive
+#   rclone_remote: research-drive

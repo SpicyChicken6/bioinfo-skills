@@ -1,35 +1,16 @@
-# Optional API tokens
+# API tokens
 
-Use these commands in trusted macOS or Linux projects that need bearer tokens
-or API keys. Prefer existing logins and site-managed job secrets where available.
-SSH and rclone keep their own logins.
+Biofolder includes all four credential commands in new projects. For an
+older project, merge the missing [project commands](scaffold-commands.md#pixi)
+and dependencies once. Use trusted macOS or Linux environments. Prefer
+existing logins and site-managed job secrets where available. SSH and rclone
+keep their own logins.
 
-## Enable in a project
+## Service references
 
-1. Copy or update [biofolder_secrets.py](../assets/biofolder_secrets.py) in
-   `scripts/`. With Python 3.9 or later, run `pixi add pyyaml "cryptography>=44"`.
-   For macOS Keychain or Linux Secret Service, also run `pixi add "keyring>=25"`.
-2. Merge these tasks into `pixi.toml` or use `[tool.pixi.tasks]` in
-   `pyproject.toml`. Run `pixi lock`.
-
-```toml
-[tasks]
-set-secret = "python -I scripts/biofolder_secrets.py set"
-allow-secret = "python -I scripts/biofolder_secrets.py allow"
-api-request = "python -I scripts/biofolder_secrets.py request"
-with-secret = "python -I scripts/biofolder_secrets.py run"
-```
-
-3. Adapt [config/access.yaml](../assets/access.yaml). Pick a service name per
-   token. This example shares a Cloudflare token across approved projects.
-
-```yaml
-cloudflare:
-  scope: user
-  api_base: https://api.cloudflare.com/client/v4
-  commands: [python]
-  token_env: CLOUDFLARE_API_TOKEN
-```
+The starter [config/access.yaml](../assets/access.yaml) includes `cloudflare`
+with `scope: user` for sharing across approved projects. Initialization
+neither saves a token nor grants access. Use one service name per token.
 
 Omit `scope` or use `project` for a project-only token. For direct requests
 alone, omit `commands` and `token_env`. For scripts alone, omit `api_base`.
@@ -45,8 +26,7 @@ paste a secret into chat, YAML, a command or a notebook.
 - **First project** — Run `pixi run --locked set-secret cloudflare`. On
   [HPC without a keyring](#hpc-without-a-keyring), add `--backend passphrase`.
   Enter the token at the hidden prompt. This also approves the current project.
-- **Another trusted project** — Install the helper and use the same service
-  name with `scope: user`. Run `pixi run --locked allow-secret cloudflare`,
+- **Another trusted project** — Run `pixi run --locked allow-secret cloudflare`,
   review the targets and type `allow`. No token re-entry is needed.
 - **Remove this project's access** — Run
   `pixi run --locked allow-secret cloudflare --remove` and type `remove`.

@@ -1,16 +1,17 @@
 # Project commands
 
-Copy [the helper](../assets/biofolder.py) to `<project>/scripts/biofolder.py`.
-It finds the project root from that location and uses only the Python 3
-standard library for scaffolding. [Result sync](sync-results.md) also needs
-rclone. Set up all four commands during initialization. The optional
-[secret commands](access.md) have separate dependencies. For upgrades, merge
-the helper changes and any missing Pixi tasks. Check that the project copy
+Initialize every project with [biofolder.py](../assets/biofolder.py) and
+[biofolder_secrets.py](../assets/biofolder_secrets.py) in `scripts/`.
+Copy [access.yaml](../assets/access.yaml) to `config/access.yaml` if absent.
+It contains service references only. Leave the credential store untouched.
+
+On upgrades, merge missing tasks, dependencies and helper changes. Preserve
+custom commands and existing service settings. Check that the project helper
 supports `run` and leaves `manual/` out of new tasks.
 
 ## Pixi
 
-Merge the tasks into `pixi.toml`, or use `[tool.pixi.tasks]` in a Pixi-enabled
+Merge all eight tasks into `pixi.toml`, or use `[tool.pixi.tasks]` in a Pixi-enabled
 `pyproject.toml`. Keep the default task working directory and preserve
 `INIT_CWD` so the helper can identify the caller's module and task.
 
@@ -20,9 +21,16 @@ add-module = "python scripts/biofolder.py module"
 add-task = "python scripts/biofolder.py task"
 add-run = "python scripts/biofolder.py run"
 sync-results = "python scripts/biofolder.py sync-results"
+set-secret = "python -I scripts/biofolder_secrets.py set"
+allow-secret = "python -I scripts/biofolder_secrets.py allow"
+api-request = "python -I scripts/biofolder_secrets.py request"
+with-secret = "python -I scripts/biofolder_secrets.py run"
 ```
 
-After setup, ensure the lockfile matches the manifest before running tasks.
+Include the [runtime dependencies](pixi-environment.md#pixi-starter-packages)
+and refresh `pixi.lock`. After installation, verify each credential task with
+`pixi run --locked <task> --help`. See [credential usage](access.md) and
+[result sync](sync-results.md) for authorized operations.
 
 ```bash
 pixi run --locked add-module transcriptomics
@@ -33,8 +41,14 @@ pixi run --locked add-task enrichment
 
 ## Without Pixi
 
-Run from the project root in the chosen environment. For a container, mount
-the project so the helper can read existing files and write new task folders.
+Run from the project root in the chosen environment. Module, task and run
+creation need only Python 3. In containers, mount the project with write
+access to task folders. Keep credentials out of images.
+
+For credential commands, use the [Pixi task definitions](#pixi) directly
+with `python3` in a trusted runtime with the [required packages](pixi-environment.md#pixi-starter-packages).
+For example, `python3 -I scripts/biofolder_secrets.py allow cloudflare`
+requests approval for the current project.
 
 ```bash
 python3 scripts/biofolder.py module transcriptomics

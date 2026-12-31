@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional local token storage for trusted Biofolder projects on macOS and Linux."""
+"""Local token storage for trusted Biofolder projects on macOS and Linux."""
 
 import base64
 from contextlib import contextmanager
@@ -25,6 +25,12 @@ SALT_BYTES = 16
 MAX_PHRASE = 4096
 MAX_RECORD = 1024 * 1024
 MAX_JSON = 8 * 1024 * 1024
+USAGE = {
+    "set": "set-secret SERVICE [--backend passphrase]",
+    "allow": "allow-secret SERVICE [--remove]",
+    "request": "api-request SERVICE METHOD /path [--json-stdin]",
+    "run": "with-secret SERVICE -- COMMAND [ARGS...]",
+}
 
 
 class AccessError(Exception):
@@ -363,7 +369,10 @@ def api_request(base, args, value):
 
 
 def run(root, args):
-    if (len(args) < 2 or args[0] not in ("set", "allow", "run", "request")
+    if len(args) == 2 and args[0] in USAGE and args[1] in ("-h", "--help"):
+        print("Usage: pixi run --locked " + USAGE[args[0]])
+        return 0
+    if (len(args) < 2 or args[0] not in USAGE
             or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", args[1])):
         raise AccessError("Use set-secret, allow-secret, with-secret or api-request followed by SERVICE.")
     action, service, *cmd = args

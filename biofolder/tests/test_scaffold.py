@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -38,6 +39,35 @@ class ScaffoldTests(unittest.TestCase):
 
     def snapshot(self):
         return {str(p.relative_to(self.root)): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+
+    @unittest.skipIf(sys.version_info < (3, 11), "Reading the Pixi template requires tomllib")
+    def test_default_tasks_are_runnable_without_setting_up_credentials(self):
+        import tomllib
+
+        guide = HELPER.parents[1] / "references/scaffold-commands.md"
+        block = guide.read_text().split("```toml\n", 1)[1].split("```", 1)[0]
+        tasks = tomllib.loads(block)["tasks"]
+        secrets = {"set-secret", "allow-secret", "api-request", "with-secret"}
+        self.assertEqual(set(tasks), secrets | {"add-module", "add-task", "add-run", "sync-results"})
+        shutil.copy(HELPER.with_name("biofolder_secrets.py"), self.root / "scripts")
+        (self.root / "config").mkdir()
+        shutil.copy(HELPER.with_name("access.yaml"), self.root / "config")
+        before = self.snapshot()
+        home = self.root / "empty-home"
+        home.mkdir()
+        for name, command in tasks.items():
+            with self.subTest(task=name):
+                python, *args = shlex.split(command)
+                self.assertEqual(python, "python")
+                result = subprocess.run(
+                    [sys.executable, *args, "--help"], cwd=self.root, env=dict(os.environ, HOME=str(home)),
+                    stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                if name in secrets:
+                    self.assertIn(name, result.stdout)
+        self.assertEqual(self.snapshot(), before)
+        self.assertFalse(list(home.iterdir()))
 
     def test_module_has_no_number_and_normalizes_names(self):
         result = self.run_helper("module", "RNA Seq")

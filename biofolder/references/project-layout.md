@@ -9,10 +9,10 @@ project/                              # Omit Pixi files for container-only proje
 ├── .gitignore
 ├── scripts/
 │   ├── biofolder-wiki/                # Optional local wiki tools and starter files
-│   ├── biofolder_secrets.py           # Optional encrypted tokens for APIs and scripts
+│   ├── biofolder_secrets.py           # Credential commands for APIs and scripts
 │   └── biofolder.py                   # Module, task, run and result sync commands
 ├── config/                            # Shared configuration without credentials
-│   ├── access.yaml                    # Optional service endpoints and credential references
+│   ├── access.yaml                    # Service endpoints and credential references only
 │   ├── environment.yaml               # Optional runtime settings such as image pins and mounts
 │   └── plotting.yaml                  # Optional group colors and reference plots
 ├── data/                              # Inputs and datasets shared across modules

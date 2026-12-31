@@ -77,9 +77,10 @@ project root. Use the existing numbered task folder name for `<task>`.
   data access on the target system. Use `config/environment.yaml` only for
   runtime settings missing elsewhere, such as image pins, mounts or resources.
 - Keep only references in `config/access.yaml`. Prefer existing logins.
-  With secret tasks installed, the user runs `pixi run --locked set-secret <service>`
-  privately. Tokens default to this project. For `scope: user`, the user runs
-  `pixi run --locked allow-secret <service>` in each additional trusted project.
+  The user saves or replaces tokens privately with `pixi run --locked set-secret <service>`.
+  Services default to project scope. For `scope: user`, including the starter
+  `cloudflare` entry, the user runs `pixi run --locked allow-secret <service>`
+  in each additional trusted project. Replacing a shared token resets its approvals.
   On HPC without a keyring, add `--backend passphrase` when saving. Batch jobs
   use `BIOFOLDER_PASSPHRASE_FILE` for the private, site-provided file path.
 - For authorized requests, check `api_base` and use

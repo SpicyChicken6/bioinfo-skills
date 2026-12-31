@@ -44,17 +44,20 @@ Install the baseline from conda-forge and add domain packages as needed.
 
 | Purpose | Python packages | R packages (conda names) |
 | --- | --- | --- |
-| Runtime | `python` | `r-base` |
+| Runtime | `python>=3.9` | `r-base` |
 | Data handling | `numpy`, `pandas` | `r-dplyr`, `r-tidyr`, `r-readr`, `r-data.table` |
 | Statistics/modeling | `scipy`, `statsmodels`, `scikit-learn` | Base R `stats` |
 | Plotting | `matplotlib`, `seaborn` | `r-ggplot2` |
 | Notebooks | `jupyterlab`, `ipykernel` | `r-irkernel` |
-| File formats | `pyyaml`, `openpyxl` | `r-readxl`, `r-jsonlite`, `r-yaml` |
+| File formats | `openpyxl` | `r-readxl`, `r-jsonlite`, `r-yaml` |
+| [Credential commands](access.md) | `pyyaml`, `cryptography>=44`, `keyring>=25` for desktop keyrings | — |
 | Testing | `pytest` | Base R checks |
 
-Include `rclone` for [result sync](sync-results.md). Install the environment
-and verify both runtimes, package loading, notebook kernels and
-`pixi run --locked rclone version`. Keep cloud credential setup separate.
+Include `rclone` for [result sync](sync-results.md). Use `keyring` for macOS
+Keychain or Linux Secret Service. On [HPC without a keyring](access.md#hpc-without-a-keyring)
+omit `keyring` and verify Argon2id support in `cryptography`. Test imports,
+both runtimes, notebook kernels and `pixi run --locked rclone version`.
+Do not read or create credentials during setup.
 
 ## Pixi maintenance
 

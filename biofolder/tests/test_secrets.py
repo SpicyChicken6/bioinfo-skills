@@ -1,4 +1,4 @@
-"""Exercise the optional token helper with a private HOME and an in-memory keyring."""
+"""Exercise the token helper with a private HOME and an in-memory keyring."""
 
 import getpass
 import http.client
@@ -33,7 +33,7 @@ class MemoryKeyring(dict):
 
 
 @unittest.skipUnless(os.name == "posix" and all(importlib.util.find_spec(p) for p in DEPENDENCIES),
-                     "requires POSIX and the optional Biofolder secret dependencies")
+                     "requires POSIX and the Biofolder secret dependencies")
 class SecretTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="biofolder secrets ")
@@ -109,6 +109,26 @@ class SecretTests(unittest.TestCase):
         response.read.side_effect = io.BytesIO(body.encode()).read
         response.getheader.return_value = "https://other.example.org/" if status == 302 else None
         return connection
+
+    def test_starter_config_requires_approval_for_each_additional_project(self):
+        other = self.shared_projects()
+        starter = HELPER.with_name("access.yaml").read_text()
+        for root in (self.root, other):
+            (root / "config/access.yaml").write_text(starter)
+        (self.base / "python").symlink_to(sys.executable)
+        args = ("request", "cloudflare", "GET", "/user/tokens/verify")
+        self.invoke(*args, tty=False)
+        self.helper.native_keyring.assert_not_called()
+        self.invoke("set", "cloudflare", code=0)
+        self.invoke(*args, root=other, tty=False)
+        self.https.assert_not_called()
+        with patch("builtins.input", return_value="allow"):
+            self.invoke("allow", "cloudflare", root=other, code=0)
+        connection = self.mock_api(200, '{"success":true}')
+        self.invoke(*args, root=other, tty=False, code=0)
+        self.assertEqual(self.https.call_args.args[0], "api.cloudflare.com")
+        self.assertEqual(connection.request.call_args.args[:2], ("GET", "/client/v4/user/tokens/verify"))
+        self.assertEqual(len(list(self.home.rglob("*.fernet"))), 1)
 
     def test_api_only_request_uses_bearer_header_and_configured_base(self):
         self.config.write_text(API_CONFIG)
