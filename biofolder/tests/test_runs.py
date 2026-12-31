@@ -144,6 +144,8 @@ class RunTests(unittest.TestCase):
         task = self.create_task()
         self.run_helper("rna", "qc")
         docs = task / "agent/docs"
+        (docs / "runs/run-001/report.md").write_text("Completed and checked.\n")
+        (docs / "runs/run-001/workflow.svg").write_text("<svg/>\n")
         (docs / "methods.md").write_text("### run-001\nCompleted and checked.\n")
         (docs / "decisions.md").write_text("Keep the original exclusion criteria.\n")
         (docs / "review.md").write_text("Use run-001 for the report.\n")

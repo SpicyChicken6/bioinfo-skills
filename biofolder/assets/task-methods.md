@@ -20,7 +20,7 @@
 
 #### Workflow
 
-<!-- Embed ../figures/run-NNN/workflow.svg with descriptive alt text. -->
+<!-- Embed runs/run-NNN/workflow.svg with descriptive alt text. -->
 
 #### Software, environment and reference resources
 

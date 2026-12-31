@@ -42,7 +42,7 @@ TASK_METHODS_TEMPLATE = """# Methods: <task name>
 
 #### Workflow
 
-<!-- Embed ../figures/run-NNN/workflow.svg with descriptive alt text. -->
+<!-- Embed runs/run-NNN/workflow.svg with descriptive alt text. -->
 
 #### Software, environment and reference resources
 

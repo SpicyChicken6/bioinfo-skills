@@ -122,7 +122,7 @@ class ScaffoldTests(unittest.TestCase):
                       (task / "README.md").read_text())
         self.assertIn("## Runs\n", expected)
         self.assertIn("runs/run-NNN/report.md", expected)
-        self.assertIn("../figures/run-NNN/workflow.svg", expected)
+        self.assertIn("runs/run-NNN/workflow.svg", expected)
         self.assertIn("validation criteria", expected)
         for heading in ("Results", "Agent interpretation", "Caveats", "Run summary"):
             self.assertNotIn("# " + heading, expected)

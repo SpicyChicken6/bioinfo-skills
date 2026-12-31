@@ -51,11 +51,9 @@ project/                              # Omit Pixi files for container-only proje
 │   │       │       ├── data/
 │   │       │       │   ├── interim/
 │   │       │       │   └── processed/
-│   │       │       ├── figures/
+│   │       │       ├── figures/         # Analysis plots by run
 │   │       │       │   ├── run-001/
-│   │       │       │   │   └── workflow.svg  # Chart of the recorded steps
 │   │       │       │   └── run-002/
-│   │       │       │       └── workflow.svg
 │   │       │       ├── tables/
 │   │       │       │   ├── run-001/
 │   │       │       │   └── run-002/
@@ -65,9 +63,11 @@ project/                              # Omit Pixi files for container-only proje
 │   │       │       │   ├── review.md    # Optional human review and next steps
 │   │       │       │   └── runs/        # One reservation per attempt
 │   │       │       │       ├── run-001/
-│   │       │       │       │   └── report.md  # Results, checks, interpretation and caveats
+│   │       │       │       │   ├── report.md  # Results, checks, interpretation and caveats
+│   │       │       │       │   └── workflow.svg  # Chart of the recorded steps
 │   │       │       │       └── run-002/
-│   │       │       │           └── report.md
+│   │       │       │           ├── report.md
+│   │       │       │           └── workflow.svg
 │   │       │       └── logs/
 │   │       │           ├── run-001/
 │   │       │           └── run-002/
@@ -76,6 +76,7 @@ project/                              # Omit Pixi files for container-only proje
 │   │           └── agent/             # Abbreviated here
 │   │               ├── docs/methods.md
 │   │               ├── docs/runs/run-001/report.md
+│   │               ├── docs/runs/run-001/workflow.svg
 │   │               ├── figures/run-001/
 │   │               ├── tables/run-001/
 │   │               └── logs/run-001/

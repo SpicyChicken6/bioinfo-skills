@@ -59,10 +59,11 @@ From a task subdirectory, omit both names and adjust the path to the helper
 when calling Python directly. The helper also accepts `add-run` as an alias
 for `run`. Use the full numbered folder name if a short name is ambiguous.
 
-The command prints the new `agent/docs/runs/run-NNN` path and creates matching
-directories under `agent/figures/`, `agent/tables/` and `agent/logs/`. Each
-contains a `.gitkeep`. The command reserves space only. It leaves the README,
-methods, decisions, reviews, existing results and human work untouched.
+The command prints the new `agent/docs/runs/run-NNN` path for `report.md`
+and `workflow.svg`. It reserves matching directories under `agent/figures/`,
+`agent/tables/` and `agent/logs/`. Each starts with only a `.gitkeep`.
+The command leaves the README, methods, decisions, reviews, existing results
+and human work untouched.
 
 ### Run numbering
 

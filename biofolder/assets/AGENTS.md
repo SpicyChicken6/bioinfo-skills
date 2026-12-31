@@ -62,9 +62,9 @@ project root. Use the existing numbered task folder name for `<task>`.
   in the response.
 - Use [research-diagrams](https://github.com/SpicyChicken6/bioinfo-skills/blob/main/research-diagrams/SKILL.md)
   to chart each run from methods and logs. Show inputs, steps, branches,
-  outputs and any stopping point. Verify the self-contained SVG and embed
-  `../figures/run-NNN/workflow.svg` in the methods entry with descriptive
-  alt text. Refresh it on resumption.
+  outputs and any stopping point. Save `workflow.svg` beside the run report.
+  Verify the self-contained SVG and embed `runs/run-NNN/workflow.svg` in
+  the methods entry with descriptive alt text. Refresh it on resumption.
 - In methods, record or link exact tool, package and runtime versions, OS,
   architecture, Pixi environment and `pixi.lock` revision or pinned image.
   Include reference builds, releases and accessions. Flag unknown versions.

@@ -98,7 +98,7 @@ same names and statuses as the table and starts collapsed when the overview
 is present or there are more than 12 tasks.
 Check the links and the direction of the arrows after changes to the workflow.
 
-Reuse the cited run's `agent/figures/run-NNN/workflow.svg` when useful.
+Reuse the cited run's `agent/docs/runs/run-NNN/workflow.svg` when useful.
 Place an offline SVG with alt text and a caption near the relevant methods
 or finding. Verify readability in the rendered report and keep the linked
 workflow block intact.

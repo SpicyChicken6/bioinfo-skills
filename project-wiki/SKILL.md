@@ -79,7 +79,7 @@ methods, accepted results and human reviews. Flag missing details.
    to draw the [project workflow](assets/report/template/README.md#flowcharts-and-mind-maps).
    Review it on each update. Refresh changed stages, connections and progress
    from the plan and run records. Keep the automatic task map below it.
-   For detailed methods, reuse the cited run's `agent/figures/run-NNN/workflow.svg`
+   For detailed methods, reuse the cited run's `agent/docs/runs/run-NNN/workflow.svg`
    where helpful. Include captions and descriptive alt text.
 5. Render locally (`pixi run wiki-render` for the bundled wiki). Review logs and
    inspect the offline page. Check table values against sources, figure detail,
