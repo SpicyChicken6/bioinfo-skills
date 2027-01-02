@@ -21,7 +21,12 @@ project/
 ├── packages/                 # Optional shared libraries
 ├── docs/
 │   ├── project-layout.md
-│   └── workflow.yaml
+│   ├── design-resources.md   # Web UI projects
+│   ├── decisions.md          # Optional decision log
+│   ├── workflow.yaml
+│   └── workflow-preview.html # Generated after setup
+├── scripts/
+│   └── preview_workflow.py
 ├── .moon/                    # Optional moon configuration
 ├── tests/                    # Or tests within each package
 └── tasks/                    # Optional experiments and notes

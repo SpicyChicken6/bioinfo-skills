@@ -6,12 +6,14 @@
 
 ## Getting started
 
-<!-- Setup, configuration, and a small usage example. -->
+<!-- Describe prerequisites, setup, configuration keys with safe placeholder
+values, a minimal example and its expected result. Flag pending setup. -->
 
 ## Development
 
-<!-- Actual Pixi commands for local work, checks, and workflow preview.
-Include moon commands if used and explain any environment exceptions. -->
+<!-- Give the actual commands from the project root to run, test and
+refresh the workflow preview. Include Pixi or moon commands where used and
+explain exceptions. Mark unverified commands. Link the preview once generated. -->
 
 ## Project guide
 
