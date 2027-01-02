@@ -22,7 +22,6 @@ project/
 ├── docs/
 │   ├── project-layout.md
 │   ├── design-resources.md   # Web UI projects
-│   ├── decisions.md          # Optional decision log
 │   ├── workflow.yaml
 │   └── workflow-preview.html # Generated after setup
 ├── scripts/

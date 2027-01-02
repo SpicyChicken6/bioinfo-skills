@@ -1,4 +1,3 @@
 interface:
   display_name: "Devfolder"
   short_description: "Set up software projects, design web UIs and manage Git"
-  default_prompt: "Use $devfolder to set up or update this project and verify the requested changes."

@@ -1,8 +1,7 @@
 # Web design resources
 
-Use only the rows that help with the current decision. Start with the project's
-components, tokens and accepted decisions. A reference can suggest behavior
-without adding a dependency.
+Use only the relevant section. Prefer the project's components and tokens.
+Borrow interaction patterns without adding dependencies when possible.
 
 ## Choose an Emil skill
 
