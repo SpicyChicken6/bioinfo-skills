@@ -24,17 +24,19 @@ class GuidanceTests(unittest.TestCase):
                     self.assertTrue(target.is_file(), f"missing {target}")
 
     def test_skill_references(self):
-        self.check_links(SKILL, [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md")])
+        self.check_links(SKILL, SKILL.rglob("*.md"))
 
     def test_web_project_before_preview_generation(self):
-        # Templates use paths relative to their destinations in the project.
+        assets = SKILL / "assets"
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             for path in (
                 "AGENTS.md", "README.md", "DESIGN.md", "docs/design-resources.md",
-                "docs/project-layout.md", "docs/workflow.yaml", "scripts/preview_workflow.py",
+                "docs/project-layout.md", "docs/workflow.yaml",
             ):
                 target = root / path
                 target.parent.mkdir(exist_ok=True)
-                shutil.copyfile(SKILL / "assets" / target.name, target)
+                shutil.copyfile(assets / path, target)
+            (root / "scripts").mkdir()
+            shutil.copyfile(assets / "preview_workflow.py", root / "scripts/preview_workflow.py")
             self.check_links(root, root.rglob("*.md"))

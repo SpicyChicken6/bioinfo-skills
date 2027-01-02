@@ -14,9 +14,9 @@ For an existing project, go directly to [web UI](#web-ui) or the
 2. Apply the [development rules](assets/AGENTS.md) and adapt these templates.
    - [AGENTS.md](assets/AGENTS.md) → `AGENTS.md`
    - [README.md](assets/README.md) → `README.md`
-   - [Project layout](assets/project-layout.md) → `docs/project-layout.md`
+   - [Project layout](assets/docs/project-layout.md) → `docs/project-layout.md`
    - Web only — [DESIGN.md](assets/DESIGN.md) → `DESIGN.md` and
-     [design resources](assets/design-resources.md) → `docs/design-resources.md`
+     [design resources](assets/docs/design-resources.md) → `docs/design-resources.md`
 3. Create `docs/workflow.yaml` and its preview using the
    [workflow reference](references/workflow.md).
 4. Implement the requested scope.
@@ -25,7 +25,7 @@ For an existing project, go directly to [web UI](#web-ui) or the
 
 Follow the project's `DESIGN.md` or the [UI guide](assets/DESIGN.md).
 Use the matching Emil skill when available. Consult only the relevant
-[design resources](assets/design-resources.md) for skill selection, Plotbook
+[design resources](assets/docs/design-resources.md) for skill selection, Plotbook
 inspiration, principles or components. Keep reviews read-only.
 
 ## Optional Git workflows

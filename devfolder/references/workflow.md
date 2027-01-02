@@ -1,6 +1,6 @@
 # Workflow and preview
 
-Adapt the [example](../assets/workflow.yaml) into `docs/workflow.yaml`.
+Adapt the [example](../assets/docs/workflow.yaml) into `docs/workflow.yaml`.
 Use `project.description` for components and runtime relationships; `tasks`
 tracks development work. `depends_on` means development prerequisites.
 Artifact paths are relative to `docs/`; outputs of pending tasks are planned.
